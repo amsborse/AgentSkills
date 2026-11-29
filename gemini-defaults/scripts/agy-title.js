@@ -37,13 +37,13 @@ function fmtShortDur(ms) {
 }
 
 function findLiveSession(payload) {
+  const convId = payload.conversation_id || payload.session_id || '';
   if (process.env.AGY_SESSION_STATE && fs.existsSync(process.env.AGY_SESSION_STATE)) {
     const d = readJsonSafe(process.env.AGY_SESSION_STATE);
-    if (d) return d;
+    if (d && (!convId || !d.conversationId || d.conversationId === convId)) return d;
   }
-  const sdir = path.join(os.tmpdir(), 'agy-sessions');
+  const sdir = process.env.AGY_SESSION_DIR || path.join(os.tmpdir(), 'agy-sessions');
   if (!fs.existsSync(sdir)) return null;
-  const convId = payload.conversation_id || payload.session_id || '';
   const cwdNorm = payload.cwd ? path.resolve(payload.cwd).replace(/[\\/]+$/, '').toLowerCase() : '';
   const list = [];
   for (const f of fs.readdirSync(sdir)) {
@@ -71,7 +71,9 @@ function renderTitle(payload, now = Date.now()) {
   const colorName = process.env.AGY_SESSION_COLOR || (live && live.color) || '';
   const dot = COLOR_DOTS[colorName] || '\u2728';
 
-  const rawTitle = payload.conversation_title || process.env.AGY_SESSION_TITLE || (live && live.title) || folder;
+  const rawTitle = (live && live.autoTitle && live.title)
+    ? live.title
+    : (payload.conversation_title || process.env.AGY_SESSION_TITLE || (live && live.title) || folder);
   const cleanTitle = String(rawTitle).replace(/\s+/g, ' ').trim();
   const shortTitle = cleanTitle.length > 28 ? cleanTitle.slice(0, 27).trimEnd() + '\u2026' : cleanTitle;
 
@@ -82,6 +84,7 @@ function renderTitle(payload, now = Date.now()) {
   else if (state === 'tool_use') stateLabel = '\u26A1 Tool';
   else if (state === 'working') stateLabel = '\u27F3 Working';
   else if (state === 'initializing' || state === 'authenticating') stateLabel = '\u25CC Starting';
+  else if (state === 'idle' && live && live.needsDecision) stateLabel = '\u{1F4AC} Decide';
 
   let suffix = '';
   const convId = (payload.conversation_id || payload.session_id || '').replace(/[^\w-]/g, '');

@@ -9,6 +9,7 @@
 
 const fs = require('fs');
 const { recordEvent } = require('./telemetry.js');
+const { findConflict } = require('./agy-leases.js');
 
 function findChainOperator(cmd) {
   const n = cmd.length;
@@ -62,7 +63,7 @@ function findChainOperator(cmd) {
   return -1;
 }
 
-function checkCommandDetailed(cmd) {
+function checkCommandDetailed(cmd, opts = {}) {
   if (!cmd || typeof cmd !== 'string') return null;
 
   // 1. Windows PowerShell 5.1 chain operator guard
@@ -157,11 +158,30 @@ function checkCommandDetailed(cmd) {
     };
   }
 
+  // 6. Cross-session tmux lease guard
+  const tmuxKillRe = /\btmux\s+kill-(?:session|window)\b[^\r\n]*?-t\s+["']?([A-Za-z0-9._:-]+)["']?/gi;
+  let tm;
+  while ((tm = tmuxKillRe.exec(cmd)) !== null) {
+    const sessName = String(tm[1] || '').split(':')[0];
+    if (!sessName) continue;
+    const host = /agent-micro-01|gcp/i.test(cmd) ? 'gcp' : (/sutra-oracle|oracle/i.test(cmd) ? 'sutra-oracle' : 'local');
+    const convId = opts.conversationId || process.env.ANTIGRAVITY_CONVERSATION_ID || '';
+    const conflict = findConflict({ kind: 'tmux', resource: sessName, host, conversationId: convId }) ||
+      (host === 'local' ? findConflict({ kind: 'tmux', resource: sessName, host: 'sutra-oracle', conversationId: convId }) : null);
+    if (conflict) {
+      const owner = [conflict.color, conflict.title || conflict.conversationId.slice(0, 8)].filter(Boolean).join(' · ') || 'another session';
+      return {
+        rule: 'tmux-lease-conflict',
+        reason: `Lease guard: tmux session \`${sessName}\` is owned by ${owner}. Release or coordinate before killing it.`,
+      };
+    }
+  }
+
   return null;
 }
 
-function checkCommand(cmd) {
-  const hit = checkCommandDetailed(cmd);
+function checkCommand(cmd, opts = {}) {
+  const hit = checkCommandDetailed(cmd, opts);
   return hit ? hit.reason : null;
 }
 
@@ -173,16 +193,18 @@ if (require.main === module) {
   try { raw = fs.readFileSync(0, 'utf8').replace(/^\uFEFF/, ''); } catch {}
   let cmd = '';
   let cwd = '';
+  let conversationId = process.env.ANTIGRAVITY_CONVERSATION_ID || '';
   try {
     const payload = JSON.parse(raw || '{}');
     cwd = payload.cwd || (payload.workspacePaths && payload.workspacePaths[0]) || '';
+    if (payload.conversationId) conversationId = String(payload.conversationId);
     const args = payload.toolCall && payload.toolCall.args ? payload.toolCall.args : {};
     cmd = String(args.CommandLine ?? args.command ?? '');
   } catch {
     cmd = raw;
   }
 
-  const hit = checkCommandDetailed(cmd);
+  const hit = checkCommandDetailed(cmd, { conversationId });
   if (hit) {
     recordEvent({
       feature: hit.rule,

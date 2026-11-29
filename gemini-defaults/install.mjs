@@ -30,6 +30,12 @@ const SCRIPT_FILES = [
   'agy-title.js',
   'agy-title.cmd',
   'agy-notify.ps1',
+  'agy-leases.js',
+  'agy-now.js',
+  'agy-focus.ps1',
+  'agy-reply.ps1',
+  'agy-worktree.ps1',
+  'agy-sweep.ps1',
 ];
 
 export function mergeCliSettings(existingObj, scriptsDir, platform = process.platform) {

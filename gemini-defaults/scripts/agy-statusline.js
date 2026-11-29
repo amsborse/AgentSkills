@@ -11,6 +11,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { loadLeases } = require('./agy-leases.js');
 
 const ESC = '\x1b[';
 const RST = `${ESC}0m`;
@@ -60,21 +61,37 @@ function writeJsonSafe(file, obj) {
   } catch {}
 }
 
-function findLiveSession(payload) {
-  if (process.env.AGY_SESSION_STATE && fs.existsSync(process.env.AGY_SESSION_STATE)) {
-    const s = readJsonSafe(process.env.AGY_SESSION_STATE);
-    if (s) return s;
+function isPidAlive(pid) {
+  if (!pid || typeof pid !== 'number') return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return Boolean(err && err.code === 'EPERM');
   }
-  const sdir = path.join(os.tmpdir(), 'agy-sessions');
-  if (!fs.existsSync(sdir)) return null;
-  const convId = payload.conversation_id || payload.session_id || '';
-  const cwdNorm = payload.cwd ? path.resolve(payload.cwd).replace(/[\\/]+$/, '').toLowerCase() : '';
+}
+
+function listLiveSessions() {
+  const sdir = process.env.AGY_SESSION_DIR || path.join(os.tmpdir(), 'agy-sessions');
+  if (!fs.existsSync(sdir)) return [];
   const all = [];
   for (const name of fs.readdirSync(sdir)) {
     if (!name.endsWith('.json')) continue;
     const d = readJsonSafe(path.join(sdir, name));
     if (d) all.push(d);
   }
+  return all;
+}
+
+function findLiveSession(payload, allSessions) {
+  const convId = payload.conversation_id || payload.session_id || '';
+  if (process.env.AGY_SESSION_STATE && fs.existsSync(process.env.AGY_SESSION_STATE)) {
+    const s = readJsonSafe(process.env.AGY_SESSION_STATE);
+    if (s && (!convId || !s.conversationId || s.conversationId === convId)) return s;
+  }
+  const all = allSessions || listLiveSessions();
+  if (!all.length) return null;
+  const cwdNorm = payload.cwd ? path.resolve(payload.cwd).replace(/[\\/]+$/, '').toLowerCase() : '';
   if (convId) {
     const byConv = all.find((d) => d.conversationId === convId);
     if (byConv) return byConv;
@@ -202,10 +219,13 @@ function renderStatusLine(payload, now = Date.now()) {
   const cwd = (payload.workspace && payload.workspace.current_dir) || payload.cwd || '';
   const folder = cwd ? path.basename(cwd) : '';
   const convId = payload.conversation_id || payload.session_id || '';
-  const live = findLiveSession(payload);
+  const allSessions = listLiveSessions();
+  const live = findLiveSession(payload, allSessions);
   const accent = process.env.AGY_SESSION_ACCENT || (live && live.accent) || '#38BDF8';
   const colorName = (process.env.AGY_SESSION_COLOR || (live && live.color) || 'AGY').toUpperCase();
-  const title = payload.conversation_title || process.env.AGY_SESSION_TITLE || (live && live.title) || folder || 'New Session';
+  const title = (live && live.autoTitle && live.title)
+    ? live.title
+    : (payload.conversation_title || process.env.AGY_SESSION_TITLE || (live && live.title) || folder || 'New Session');
   const state = payload.tool_confirmation_pending ? 'reviewing' : (payload.agent_state || 'idle');
 
   const clock = loadSessionClock(convId, state, live, now);
@@ -245,7 +265,8 @@ function renderStatusLine(payload, now = Date.now()) {
   const q = lowestQuota(payload.quota);
   if (q) {
     const qColor = q.pct <= 15 ? '#FB7185' : (q.pct <= 35 ? '#FBBF24' : '#34D399');
-    quotaSeg = `${dim('Q')} ${fg(qColor, `${q.pct}%`)}`;
+    const resetTxt = typeof q.resetSec === 'number' && q.resetSec > 0 ? ` ${dim(`· ${fmtDur(q.resetSec * 1000)}`)}` : '';
+    quotaSeg = `${dim('Q')} ${fg(qColor, `${q.pct}%`)}${resetTxt}`;
   }
 
   const line1 = joinToWidth([titleSeg, repoSeg, modelSeg, ctxSeg, quotaSeg], width);
@@ -294,6 +315,24 @@ function renderStatusLine(payload, now = Date.now()) {
   }
 
   const extras = [];
+  const otherWaiting = allSessions.filter((s) => {
+    if (!s || (convId && s.conversationId === convId)) return false;
+    if (s.pid && !isPidAlive(Number(s.pid))) return false;
+    return s.status === 'error' || Boolean(s.needsDecision);
+  }).length;
+  if (otherWaiting > 0) {
+    extras.push(pill('#F59E0B', '#0B0F17', `\u{1F514} ${otherWaiting} waiting`));
+  }
+  try {
+    const leases = loadLeases();
+    const relevantLeases = convId
+      ? leases.filter((l) => l && l.conversationId === convId)
+      : leases.filter((l) => l && (l.kind === 'tmux' || l.kind === 'url'));
+    const leaseCount = relevantLeases.length || leases.filter((l) => l && (l.kind === 'tmux' || l.kind === 'url')).length;
+    if (leaseCount > 0) {
+      extras.push(fg('#38BDF8', `\u26D3 ${leaseCount} lease${leaseCount > 1 ? 's' : ''}`));
+    }
+  } catch {}
   const runningSubs = Array.isArray(payload.subagents) ? payload.subagents.filter((s) => s.status === 'running').length : 0;
   if (runningSubs > 0) extras.push(fg('#A78BFA', `${runningSubs} subagent${runningSubs > 1 ? 's' : ''}`));
   if (payload.task_count > 0) extras.push(fg('#22D3EE', `${payload.task_count} bg task${payload.task_count > 1 ? 's' : ''}`));

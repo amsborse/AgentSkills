@@ -19,9 +19,15 @@ if ($Status -eq 'error') {
     $body = if ($Detail) { "$label$tag - $Detail" } else { "Stopped with error$where$tag" }
     $sound = 'Windows Critical Stop.wav'
     $priority = 'high'
+} elseif ($Status -eq 'needs_input') {
+    $title = 'Antigravity - Input Needed'
+    $body = if ($Detail) { "Needs you: $label$tag`n$Detail" } else { "Needs you: $label$tag" }
+    $claudeWav = Join-Path $env:USERPROFILE '.claude\hooks\sounds\tube-hq.wav'
+    $sound = if (Test-Path $claudeWav) { $claudeWav } else { 'Windows Notify Messaging.wav' }
+    $priority = 'high'
 } else {
     $title = 'Antigravity'
-    $body = "Finished: $label$tag"
+    $body = if ($Detail) { "Finished: $label$tag`n$Detail" } else { "Finished: $label$tag" }
     $claudeWav = Join-Path $env:USERPROFILE '.claude\hooks\sounds\tube-hq.wav'
     $sound = if (Test-Path $claudeWav) { $claudeWav } else { 'Windows Notify Messaging.wav' }
     $priority = 'default'
