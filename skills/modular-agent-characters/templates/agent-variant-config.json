@@ -1,0 +1,25 @@
+{
+  "assetId": "arsenal.characters.base-agent@2.0.0",
+  "variants": {
+    "engineer": {
+      "accessory": "Acc_Engineer_Tablet",
+      "defaultAnimation": "coding",
+      "accentHex": "#59C3C3"
+    },
+    "builder": {
+      "accessory": "Acc_Builder_Wrench",
+      "defaultAnimation": "walking",
+      "accentHex": "#C9A66B"
+    },
+    "tester": {
+      "accessory": "Acc_Tester_Probe",
+      "defaultAnimation": "testing",
+      "accentHex": "#6FA8FF"
+    },
+    "courier": {
+      "accessory": "Acc_Carried_Artifact",
+      "defaultAnimation": "carrying",
+      "accentHex": "#F2C14E"
+    }
+  }
+}

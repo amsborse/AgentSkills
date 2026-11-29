@@ -1,0 +1,34 @@
+{
+  "version": "1.0.0",
+  "palette": {
+    "ivoryCeramic": "#F4F1E8",
+    "warmStone": "#E6DED1",
+    "graphite": "#2B3138",
+    "recessedBlack": "#171B20",
+    "brushedSilver": "#B9C0C8",
+    "smokedGlass": "#6F7885",
+    "champagneGold": "#C9A66B",
+    "copperAccent": "#C7814A",
+    "amberLed": "#F2C14E",
+    "tealStatus": "#59C3C3",
+    "softAzure": "#6FA8FF",
+    "lavenderAccent": "#8B7BFF",
+    "darkTabletop": "#20242B",
+    "darkEnvironment": "#15181E",
+    "warmShadow": "#918477"
+  },
+  "semantic": {
+    "healthy": "#45B98A",
+    "warning": "#E9A23B",
+    "error": "#D85B60",
+    "offline": "#737B88"
+  },
+  "themes": [
+    "champagne-industrial",
+    "midnight-graphite",
+    "frosted-ceramic",
+    "botanical-technology",
+    "space-operations",
+    "retro-industrial"
+  ]
+}

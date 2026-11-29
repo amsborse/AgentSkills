@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Ship finished work end to end once the user asks for it — run the checks, compare failures with a baseline on main, merge, push, deploy and health-check when the repo has a deploy step, then clean up this session's branches, worktrees and servers and report the commit. Use for "ship it", "merge and push", "merge, push and deploy", "merge to main and clean up" or "push everything and delete the branches". Not for deciding whether something is ready (production-ready) or for unasked releases.
+description: End-to-end release once asked: run checks, merge, push, deploy, health-check, and clean up branches/worktrees. Use for "ship it", "merge and push", "merge, push and deploy", "merge to main and clean up" or "push everything and delete the branches".
 metadata:
   aliases: "ship it, merge and push, merge push deploy, merge to main and clean up, push and delete the branch, release this"
   keywords: "ship, merge, push, deploy, release, cleanup, branch, worktree, health check, baseline"

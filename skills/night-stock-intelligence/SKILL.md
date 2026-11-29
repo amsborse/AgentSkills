@@ -1,6 +1,6 @@
 ---
 name: night-stock-intelligence
-description: Overnight stock intelligence and Fable research loop. Runs bounded walk-forward experiments (news/Fable burst-decay remedies, 90% conformal uncertainty bands, selective abstention, paper-portfolio gating) on an isolated branch, keeps verified improvements, reverts regressions, and writes an easy-to-read morning evaluation report. Use for "night-stock-intelligence", "stock night loop", or as /night stock-intelligence.
+description: Overnight stock intelligence walk-forward experiment loop (conformal bands, abstention, paper portfolio) on an isolated branch. Use for "night-stock-intelligence", "stock night loop", or as /night stock-intelligence.
 metadata:
   aliases: "night-stock-intelligence, stock night loop, stock intelligence night loop, artha night loop"
   keywords: "night, loop, stock, artha, calibration, conformal, abstention, paper portfolio, news, fable"

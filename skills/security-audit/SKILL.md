@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Audit a codebase or change for security problems — secrets, authentication and authorization, injection, XSS/CSRF/SSRF, unsafe deserialization, dependency CVEs, risky install scripts, permissions and data exposure — with a threat model sized to the system, concrete exploit scenarios, and fixes. Also reviews third-party skills, plugins and MCP servers before adoption. Read-only unless fixes are asked for. Use for "security audit", "security review", "threat model", "is this safe" or "check for secrets".
+description: Read-only security audit (secrets, auth, injection, CVEs, permissions, third-party skills/MCPs) with threat model and fixes. Use for "security audit", "security review", "threat model", "is this safe" or "check for secrets".
 metadata:
   aliases: "security audit, security review, threat model, find vulnerabilities, is this safe, check for secrets, audit dependencies, review this skill for safety"
   keywords: "security, vulnerability, secret, credential, auth, authorization, injection, xss, csrf, ssrf, cve, dependency, owasp, permission, sandbox"

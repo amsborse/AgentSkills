@@ -1,6 +1,6 @@
 ---
 name: automate-browser
-description: Automate a browser workflow — navigate, fill forms, click through flows, extract page data, take screenshots, or turn a repeated manual task into a reusable script — with the cheapest reliable browser tool available and explicit confirmation before anything outward-facing (submitting, purchasing, posting, sending). Use for "automate this browser workflow", "fill this form", "scrape this page", "click through this flow" or "make a script for this web task".
+description: Automate browser workflows (navigate, fill forms, extract data, screenshots, reusable scripts) with explicit confirmation before outward actions. Use for "automate this browser workflow", "fill this form", "scrape this page", "click through this flow" or "make a script for this web task".
 metadata:
   aliases: "automate this browser workflow, automate the browser, browser automation, fill this form, scrape this page, click through this flow, web automation"
   keywords: "browser, playwright, chrome, puppeteer, selenium, form, scrape, crawl, click, login, screenshot, automation, web"

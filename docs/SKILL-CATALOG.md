@@ -41,6 +41,22 @@ repository or unattended.
 | `nightly-evolution` | "Run nightly evolution" (night-loop ticks) | run-autonomous | high | `nightly-evolution/scripts/` |
 | `history-learning` | "Learn from my past conversations" | manage-skills | medium | `history-learning/scripts/` |
 
+## Game & Graphics (Arsenal / Carbon)
+
+Reusable 3D, PBR, rendering, character, environment, and visual QA skills grounded in Carbon v1.0 and `@arsenal/registry`.
+
+| Skill | Ask for example | Builds on | Risk | Extra procedures |
+| --- | --- | --- | --- | --- |
+| `premium-industrial-art-direction` | "Carbon palette", "fix whitewashed 3D", "art direction" | premium-pbr-materials, game-visual-quality-assurance, create-visuals | low | `references/carbon-palette-and-ratios.md`, `templates/art-direction-brief.md`, `examples/component-distinction-matrix.md`, `evaluation/` |
+| `blender-procedural-modeling` | "Blender Python model", "procedural 3D asset", "export GLB" | premium-industrial-art-direction, premium-pbr-materials, game-asset-reuse | medium | `references/blender4-gltf-calibration.md`, `templates/procedural-recipe-template.py`, `scripts/verify-glb-export.mjs`, `examples/`, `evaluation/` |
+| `premium-pbr-materials` | "Calibrate PBR materials", "smoked glass material", "PMREM reflections" | premium-industrial-art-direction, blender-procedural-modeling, web-game-rendering | low | `references/pbr-calibration-table.md`, `templates/material-tokens-template.json`, `examples/six-sphere-diagnostic-parity.md`, `evaluation/` |
+| `game-artwork-generation` | "Orthographic turnaround sheet", "render asset thumbnail" | premium-industrial-art-direction, blender-procedural-modeling, game-visual-quality-assurance | low | `references/nano-banana-prompting.md`, `templates/cycles-thumbnail-render.py`, `examples/`, `evaluation/` |
+| `web-game-rendering` | "Arsenal graphics scene", "draw call batching", "adaptive frame scheduler" | premium-pbr-materials, build-3d, game-visual-quality-assurance | medium | `references/camera-lighting-batching.md`, `templates/infrastructure-scene-example.tsx`, `examples/`, `evaluation/` |
+| `modular-agent-characters` | "Modular agent character", "agent animation clips", "role accessories" | blender-procedural-modeling, premium-pbr-materials, game-asset-reuse | medium | `references/agent-rig-and-clips.md`, `templates/agent-variant-config.json`, `examples/`, `evaluation/` |
+| `game-asset-reuse` | "Reuse existing 3D cloud server asset from arsenal", "search arsenal registry" | blender-procedural-modeling, premium-pbr-materials, web-game-rendering | low | `references/reuse-decision-protocol.md`, `templates/asset-acquisition-plan.md`, `scripts/check-arsenal-reuse.mjs`, `examples/`, `evaluation/` |
+| `game-visual-quality-assurance` | "9-view visual QA", "Section 20 rubric", "check 3D whitewashing" | premium-industrial-art-direction, web-game-rendering, audit-design | low | `references/section20-rubric-and-views.md`, `templates/visual-qa-audit-script.mjs`, `examples/`, `evaluation/` |
+| `modular-game-environments` | "Modular tabletop environment", "6 functional zones", "A14 tabletop" | premium-industrial-art-direction, web-game-rendering, game-asset-reuse | medium | `references/a14-tabletop-and-zones.md`, `templates/tabletop-zone-layout.json`, `examples/`, `evaluation/` |
+
 ## Night loops
 
 `night` is the orchestrator: a deterministic program (`skills/night/scripts/night.mjs`) that

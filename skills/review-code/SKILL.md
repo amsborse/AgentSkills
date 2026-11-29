@@ -1,6 +1,6 @@
 ---
 name: review-code
-description: Review a diff, branch, commit or PR for real bugs, performance problems, needless complexity and missing tests, and verify every finding before reporting it. By default the review is an independent read-only pass by OpenAI Codex through codex-bridge (the former /codex-review); without the bridge it is a careful self-review. Use for "review this", "code review", "second opinion", "have Codex check it", or before calling a large change done.
+description: Independent read-only diff/PR review for bugs, performance, complexity, and missing tests via codex-bridge or careful self-review. Use for "review this", "code review", "second opinion", "have Codex check it", or before calling a large change done.
 metadata:
   aliases: "review this, code review, review my changes, review the diff, review this pr, second opinion, codex review"
   keywords: "review, diff, pull request, pr, critique, findings, branch, commit"

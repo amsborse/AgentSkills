@@ -1,0 +1,13 @@
+{
+  "environmentId": "arsenal.environments.tabletop@2.0.0",
+  "sanctuaryId": "arsenal.environments.sanctuary@2.0.0",
+  "themes": ["champagne-industrial", "midnight-graphite"],
+  "zones": [
+    { "id": "compute", "platform": "chamfered-rect", "elevationM": 0.08, "assets": ["arsenal.infrastructure.cloud-server@2.0.0", "arsenal.infrastructure.cpu@2.0.0", "arsenal.infrastructure.gpu@2.0.0"] },
+    { "id": "storage", "platform": "circular-dais", "elevationM": 0.06, "assets": ["arsenal.infrastructure.database@2.0.0", "arsenal.infrastructure.ram@2.0.0"] },
+    { "id": "networking", "platform": "bridge-deck", "elevationM": 0.04, "assets": ["arsenal.infrastructure.network-switch@2.0.0"] },
+    { "id": "messaging", "platform": "channel-bay", "elevationM": 0.04, "assets": ["arsenal.infrastructure.eventhub@2.0.0", "arsenal.infrastructure.sqs@2.0.0"] },
+    { "id": "intelligence", "platform": "octagonal-dais", "elevationM": 0.10, "assets": ["arsenal.intelligence.tensor-engine@2.0.0", "arsenal.intelligence.token-reservoir@2.0.0", "arsenal.intelligence.viveka-dome@2.0.0"] },
+    { "id": "agents-approvals", "platform": "recessed-bay", "elevationM": 0.02, "assets": ["arsenal.workflow.approval-dock@2.0.0", "arsenal.characters.base-agent@2.0.0"] }
+  ]
+}

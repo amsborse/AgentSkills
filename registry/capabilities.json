@@ -19,6 +19,15 @@
       ],
       "optionalFor": []
     },
+    "blender": {
+      "requiredBy": [],
+      "optionalFor": [
+        "blender-procedural-modeling",
+        "game-artwork-generation",
+        "modular-agent-characters",
+        "premium-pbr-materials"
+      ]
+    },
     "browser": {
       "requiredBy": [
         "add-interactions",
@@ -29,11 +38,17 @@
         "build-ui",
         "create-visuals",
         "experience",
+        "game-visual-quality-assurance",
         "improve-visuals",
+        "modular-game-environments",
         "replicate-design",
-        "revamp-ui"
+        "revamp-ui",
+        "web-game-rendering"
       ],
       "optionalFor": [
+        "modular-agent-characters",
+        "premium-industrial-art-direction",
+        "premium-pbr-materials",
         "production-ready",
         "review-changes",
         "test-everything",
@@ -54,6 +69,7 @@
         "build-ui",
         "coordinate-agents",
         "experience",
+        "game-visual-quality-assurance",
         "night",
         "revamp-ui",
         "review-code",
@@ -102,19 +118,26 @@
         "build-animation",
         "cinematic-creation",
         "create-visuals",
+        "game-artwork-generation",
         "revamp-ui"
       ]
     },
     "node": {
       "requiredBy": [
+        "game-asset-reuse",
+        "modular-game-environments",
         "night",
-        "night-stock-intelligence"
+        "night-stock-intelligence",
+        "web-game-rendering"
       ],
-      "optionalFor": []
+      "optionalFor": [
+        "blender-procedural-modeling"
+      ]
     },
     "playwright": {
       "requiredBy": [
         "audit-design",
+        "game-visual-quality-assurance",
         "improve-visuals"
       ],
       "optionalFor": [

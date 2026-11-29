@@ -103,7 +103,7 @@
     {
       "name": "automate-browser",
       "path": "skills/automate-browser",
-      "description": "Automate a browser workflow — navigate, fill forms, click through flows, extract page data, take screenshots, or turn a repeated manual task into a reusable script — with the cheapest reliable browser tool available and explicit confirmation before anything outward-facing (submitting, purchasing, posting, sending). Use for \"automate this browser workflow\", \"fill this form\", \"scrape this page\", \"click through this flow\" or \"make a script for this web task\".",
+      "description": "Automate browser workflows (navigate, fill forms, extract data, screenshots, reusable scripts) with explicit confirmation before outward actions. Use for \"automate this browser workflow\", \"fill this form\", \"scrape this page\", \"click through this flow\" or \"make a script for this web task\".",
       "aliases": [
         "automate this browser workflow",
         "automate the browser",
@@ -139,6 +139,54 @@
         }
       ],
       "risk": "high",
+      "workflows": []
+    },
+    {
+      "name": "blender-procedural-modeling",
+      "path": "skills/blender-procedural-modeling",
+      "description": "Build Blender 4.0 Python hardware recipes with calibrated ORM, CNC bevels, pivots, and Meshopt+WebP GLB export. Use for \"blender python model\" or \"procedural 3d asset\".",
+      "aliases": [
+        "blender python model",
+        "blender procedural modeling",
+        "procedural 3d asset",
+        "export glb with blender",
+        "blender pbr lib",
+        "gltf transform optimize",
+        "generate server recipe"
+      ],
+      "keywords": [
+        "blender",
+        "python",
+        "bpy",
+        "procedural",
+        "meshopt",
+        "webp",
+        "glb",
+        "gltf",
+        "orm",
+        "bevel",
+        "weighted",
+        "normals",
+        "pivots",
+        "lod",
+        "recipe"
+      ],
+      "composes": [
+        "premium-industrial-art-direction",
+        "premium-pbr-materials",
+        "game-asset-reuse"
+      ],
+      "requires": [
+        {
+          "capability": "blender",
+          "optional": true
+        },
+        {
+          "capability": "node",
+          "optional": true
+        }
+      ],
+      "risk": "medium",
       "workflows": []
     },
     {
@@ -646,6 +694,147 @@
       "workflows": []
     },
     {
+      "name": "game-artwork-generation",
+      "path": "skills/game-artwork-generation",
+      "description": "Generate Nano Banana orthographic turnarounds and 512x512 Cycles RGBA WebP catalog thumbnails. Use for \"orthographic turnaround sheet\" or \"render asset thumbnail\".",
+      "aliases": [
+        "orthographic turnaround sheet",
+        "render asset thumbnail",
+        "game concept sheet",
+        "nano banana prompts",
+        "cycles webp thumbnail",
+        "catalog card artwork"
+      ],
+      "keywords": [
+        "artwork",
+        "thumbnail",
+        "orthographic",
+        "turnaround",
+        "cycles",
+        "webp",
+        "rgba",
+        "sheet",
+        "concept",
+        "nano",
+        "banana",
+        "reference",
+        "fidelity",
+        "prompt"
+      ],
+      "composes": [
+        "premium-industrial-art-direction",
+        "blender-procedural-modeling",
+        "game-visual-quality-assurance"
+      ],
+      "requires": [
+        {
+          "capability": "image-generation",
+          "optional": true
+        },
+        {
+          "capability": "blender",
+          "optional": true
+        }
+      ],
+      "risk": "low",
+      "workflows": []
+    },
+    {
+      "name": "game-asset-reuse",
+      "path": "skills/game-asset-reuse",
+      "description": "Query @arsenal/registry and enforce SEARCH -> REUSE -> CONFIGURE -> MODIFY -> GENERATE with semver and 6-theme sharing. Use for \"reuse existing 3D asset\" or \"search arsenal registry\".",
+      "aliases": [
+        "reuse existing",
+        "reuse asset",
+        "reuse 3d asset",
+        "asset from arsenal",
+        "search arsenal registry",
+        "resolve asset version",
+        "asset acquisition plan"
+      ],
+      "keywords": [
+        "arsenal",
+        "registry",
+        "reuse",
+        "existing",
+        "asset",
+        "catalog",
+        "semver",
+        "version",
+        "cloud",
+        "server",
+        "theme",
+        "configure",
+        "modify",
+        "search",
+        "compatibility"
+      ],
+      "composes": [
+        "blender-procedural-modeling",
+        "premium-pbr-materials",
+        "web-game-rendering"
+      ],
+      "requires": [
+        {
+          "capability": "node",
+          "optional": false
+        }
+      ],
+      "risk": "low",
+      "workflows": []
+    },
+    {
+      "name": "game-visual-quality-assurance",
+      "path": "skills/game-visual-quality-assurance",
+      "description": "Run 9-view SwiftShader Playwright QA, block whitewashing/R=1.00, score Section 20 rubric (>=90), and enforce Human Approval. Use for \"9-view visual QA\" or \"Section 20 rubric\".",
+      "aliases": [
+        "9-view visual qa",
+        "check 3d whitewashing",
+        "section 20 rubric",
+        "webgl2 visual qa",
+        "human approval gate 3d",
+        "game visual qa"
+      ],
+      "keywords": [
+        "qa",
+        "visual",
+        "playwright",
+        "swiftshader",
+        "9-view",
+        "rubric",
+        "whitewashing",
+        "contrast",
+        "lightsoff",
+        "draw",
+        "calls",
+        "approval",
+        "human",
+        "gate",
+        "audit"
+      ],
+      "composes": [
+        "premium-industrial-art-direction",
+        "web-game-rendering",
+        "audit-design"
+      ],
+      "requires": [
+        {
+          "capability": "browser",
+          "optional": false
+        },
+        {
+          "capability": "playwright",
+          "optional": false
+        },
+        {
+          "capability": "codex-bridge",
+          "optional": true
+        }
+      ],
+      "risk": "low",
+      "workflows": []
+    },
+    {
       "name": "history-learning",
       "path": "skills/history-learning",
       "description": "Learn durable preferences and corrections from past coding-agent conversations (Claude Code, Codex, Cursor, OpenCode, Antigravity, Kiro, Qwen) as reviewed skill updates. Use to learn from chat history, mine repeated corrections or audit what was learned. Read-only, consent-gated, redacted; never overwrites skills itself.",
@@ -807,6 +996,101 @@
       "requires": [
         {
           "capability": "shell",
+          "optional": false
+        }
+      ],
+      "risk": "medium",
+      "workflows": []
+    },
+    {
+      "name": "modular-agent-characters",
+      "path": "skills/modular-agent-characters",
+      "description": "Build base-agent@2.0.0 characters with rig/skin separation, 9 operational clips, role accessories, and shared-mesh theming. Use for \"modular agent character\" or \"agent animation clips\".",
+      "aliases": [
+        "modular agent character",
+        "agent animation clips",
+        "role accessories",
+        "base agent 2.0",
+        "character rig separation",
+        "9 operational clips"
+      ],
+      "keywords": [
+        "character",
+        "agent",
+        "rig",
+        "skeleton",
+        "animation",
+        "clip",
+        "coding",
+        "testing",
+        "carrying",
+        "celebrating",
+        "charging",
+        "accessory",
+        "tablet",
+        "wrench",
+        "probe",
+        "visor"
+      ],
+      "composes": [
+        "blender-procedural-modeling",
+        "premium-pbr-materials",
+        "game-asset-reuse"
+      ],
+      "requires": [
+        {
+          "capability": "blender",
+          "optional": true
+        },
+        {
+          "capability": "browser",
+          "optional": true
+        }
+      ],
+      "risk": "medium",
+      "workflows": []
+    },
+    {
+      "name": "modular-game-environments",
+      "path": "skills/modular-game-environments",
+      "description": "Assemble A14 layered tabletops with 6 functional zones, varied platforms, sockets, and Sanctuary props. Use for \"modular tabletop environment\" or \"6 functional zones\".",
+      "aliases": [
+        "modular tabletop environment",
+        "6 functional zones",
+        "a14 tabletop",
+        "layered tabletop base",
+        "tabletop connection sockets",
+        "sanctuary placement"
+      ],
+      "keywords": [
+        "environment",
+        "tabletop",
+        "a14",
+        "zones",
+        "compute",
+        "storage",
+        "networking",
+        "messaging",
+        "intelligence",
+        "sanctuary",
+        "bonsai",
+        "conduit",
+        "socket",
+        "plinth",
+        "platform"
+      ],
+      "composes": [
+        "premium-industrial-art-direction",
+        "web-game-rendering",
+        "game-asset-reuse"
+      ],
+      "requires": [
+        {
+          "capability": "browser",
+          "optional": false
+        },
+        {
+          "capability": "node",
           "optional": false
         }
       ],
@@ -1533,7 +1817,7 @@
     {
       "name": "night-stock-intelligence",
       "path": "skills/night-stock-intelligence",
-      "description": "Overnight stock intelligence and Fable research loop. Runs bounded walk-forward experiments (news/Fable burst-decay remedies, 90% conformal uncertainty bands, selective abstention, paper-portfolio gating) on an isolated branch, keeps verified improvements, reverts regressions, and writes an easy-to-read morning evaluation report. Use for \"night-stock-intelligence\", \"stock night loop\", or as /night stock-intelligence.",
+      "description": "Overnight stock intelligence walk-forward experiment loop (conformal bands, abstention, paper portfolio) on an isolated branch. Use for \"night-stock-intelligence\", \"stock night loop\", or as /night stock-intelligence.",
       "aliases": [
         "night-stock-intelligence",
         "stock night loop",
@@ -1654,7 +1938,7 @@
     {
       "name": "nightly-evolution",
       "path": "skills/nightly-evolution",
-      "description": "Autonomous overnight improvement of a repository on an isolated nightly/evolution-YYYY-MM-DD branch, producing one evidence-backed draft PR per night. Covers performance, code quality, architecture, UI/UX, modernization, security, reliability, AI efficiency, cost, developer experience and product opportunities. Use on a night-loop tick, or when asked to \"run nightly evolution\", \"evolve this repo overnight\" or \"do an improvement pass\". Not for fixing a specific reported bug.",
+      "description": "Autonomous overnight repository improvement on an isolated nightly/evolution branch producing one evidence-backed draft PR. Use on a night-loop tick, or for \"run nightly evolution\", \"evolve this repo overnight\" or \"do an improvement pass\".",
       "aliases": [
         "run nightly evolution",
         "evolve this repo overnight",
@@ -1685,9 +1969,103 @@
       "workflows": []
     },
     {
+      "name": "premium-industrial-art-direction",
+      "path": "skills/premium-industrial-art-direction",
+      "description": "Apply Carbon v1.0 palette, 45/25/15/10/5 material balance, anti-whitewashing, and Lights-Off rules. Use for \"art direction\", \"carbon palette\" or \"fix whitewashed 3D\".",
+      "aliases": [
+        "art direction",
+        "carbon palette",
+        "carbon v1.0",
+        "industrial art direction",
+        "hardware visual bible",
+        "fix whitewashed 3d",
+        "material balance",
+        "lights off rule"
+      ],
+      "keywords": [
+        "carbon",
+        "palette",
+        "art",
+        "direction",
+        "industrial",
+        "hardware",
+        "ceramic",
+        "graphite",
+        "champagne",
+        "copper",
+        "smoked",
+        "glass",
+        "lotus",
+        "contrast",
+        "whitewash",
+        "silhouette"
+      ],
+      "composes": [
+        "premium-pbr-materials",
+        "game-visual-quality-assurance",
+        "create-visuals"
+      ],
+      "requires": [
+        {
+          "capability": "browser",
+          "optional": true
+        }
+      ],
+      "risk": "low",
+      "workflows": []
+    },
+    {
+      "name": "premium-pbr-materials",
+      "path": "skills/premium-pbr-materials",
+      "description": "Calibrate PBR metals, ceramics, smoked glass (IOR 1.48), negative-fill PMREM, and 6-Sphere Cycles/WebGL2 parity. Use for \"calibrate PBR materials\" or \"smoked glass material\".",
+      "aliases": [
+        "calibrate pbr materials",
+        "pbr materials",
+        "smoked glass material",
+        "pmrem reflections",
+        "six sphere diagnostic",
+        "negative fill lighting",
+        "blender threejs parity"
+      ],
+      "keywords": [
+        "pbr",
+        "material",
+        "metalness",
+        "roughness",
+        "orm",
+        "ior",
+        "smoked",
+        "glass",
+        "copper",
+        "ceramic",
+        "pmrem",
+        "envmap",
+        "diagnostic",
+        "cycles",
+        "threejs"
+      ],
+      "composes": [
+        "premium-industrial-art-direction",
+        "blender-procedural-modeling",
+        "web-game-rendering"
+      ],
+      "requires": [
+        {
+          "capability": "browser",
+          "optional": true
+        },
+        {
+          "capability": "blender",
+          "optional": true
+        }
+      ],
+      "risk": "low",
+      "workflows": []
+    },
+    {
       "name": "production-ready",
       "path": "skills/production-ready",
-      "description": "Take a project from \"works on my machine\" to ready for real users: a readiness audit across security, tests, error handling and observability, performance, configuration and secrets, build and deploy, data safety and docs, then fix the gaps in priority order with evidence. Does not deploy or publish unless asked. Use for \"make this project production ready\", \"prepare for launch\", \"harden this\", \"release readiness\" or \"is this ready to ship\".",
+      "description": "Production readiness audit and priority fixes across security, tests, observability, performance, secrets, and deploy (never deploys unasked). Use for \"make this project production ready\", \"prepare for launch\", \"harden this\", \"release readiness\" or \"is this ready to ship\".",
       "aliases": [
         "production ready",
         "make this production ready",
@@ -1813,7 +2191,7 @@
     {
       "name": "research",
       "path": "skills/research",
-      "description": "Research a topic, technology, library or question in depth: plan sub-questions, gather primary sources, cross-check claims, run a contrarian pass, and deliver a cited synthesis with confidence levels and what stays unknown. Also covers comparing libraries or tools, evaluating a repo before adopting it, and checking data or experiment results. Scales from a quick answer to a deep dive. Use for \"research this topic deeply\", \"compare X and Y\", \"evaluate this library\" or \"what's the state of the art\".",
+      "description": "Deep cited research comparing libraries, repos, or state of the art with cross-checking and confidence levels. Use for \"research this topic deeply\", \"compare X and Y\", \"evaluate this library\" or \"what's the state of the art\".",
       "aliases": [
         "research this",
         "research this topic",
@@ -2039,7 +2417,7 @@
     {
       "name": "review-code",
       "path": "skills/review-code",
-      "description": "Review a diff, branch, commit or PR for real bugs, performance problems, needless complexity and missing tests, and verify every finding before reporting it. By default the review is an independent read-only pass by OpenAI Codex through codex-bridge (the former /codex-review); without the bridge it is a careful self-review. Use for \"review this\", \"code review\", \"second opinion\", \"have Codex check it\", or before calling a large change done.",
+      "description": "Independent read-only diff/PR review for bugs, performance, complexity, and missing tests via codex-bridge or careful self-review. Use for \"review this\", \"code review\", \"second opinion\", \"have Codex check it\", or before calling a large change done.",
       "aliases": [
         "review this",
         "code review",
@@ -2078,7 +2456,7 @@
     {
       "name": "run-autonomous",
       "path": "skills/run-autonomous",
-      "description": "Run a long or multi-step task autonomously — overnight, while the user is away, or until a list of milestones is done — with an isolated branch or worktree, a ledger of progress and decisions, bounded retries, and an evidence-backed report. Includes the nightly-evolution routine (one draft PR of improvements per night). Never pushes, merges or deploys unless asked. Use for \"run this task autonomously overnight\", \"keep going until done\", \"work on this while I sleep\" or \"run nightly evolution\".",
+      "description": "Run long multi-step tasks autonomously on an isolated branch/worktree with bounded retries and evidence reports (never pushes/deploys unasked). Use for \"run this task autonomously overnight\", \"keep going until done\", \"work on this while I sleep\" or \"run nightly evolution\".",
       "aliases": [
         "run this task autonomously",
         "run autonomously",
@@ -2132,7 +2510,7 @@
     {
       "name": "security-audit",
       "path": "skills/security-audit",
-      "description": "Audit a codebase or change for security problems — secrets, authentication and authorization, injection, XSS/CSRF/SSRF, unsafe deserialization, dependency CVEs, risky install scripts, permissions and data exposure — with a threat model sized to the system, concrete exploit scenarios, and fixes. Also reviews third-party skills, plugins and MCP servers before adoption. Read-only unless fixes are asked for. Use for \"security audit\", \"security review\", \"threat model\", \"is this safe\" or \"check for secrets\".",
+      "description": "Read-only security audit (secrets, auth, injection, CVEs, permissions, third-party skills/MCPs) with threat model and fixes. Use for \"security audit\", \"security review\", \"threat model\", \"is this safe\" or \"check for secrets\".",
       "aliases": [
         "security audit",
         "security review",
@@ -2176,7 +2554,7 @@
     {
       "name": "ship",
       "path": "skills/ship",
-      "description": "Ship finished work end to end once the user asks for it — run the checks, compare failures with a baseline on main, merge, push, deploy and health-check when the repo has a deploy step, then clean up this session's branches, worktrees and servers and report the commit. Use for \"ship it\", \"merge and push\", \"merge, push and deploy\", \"merge to main and clean up\" or \"push everything and delete the branches\". Not for deciding whether something is ready (production-ready) or for unasked releases.",
+      "description": "End-to-end release once asked: run checks, merge, push, deploy, health-check, and clean up branches/worktrees. Use for \"ship it\", \"merge and push\", \"merge, push and deploy\", \"merge to main and clean up\" or \"push everything and delete the branches\".",
       "aliases": [
         "ship it",
         "merge and push",
@@ -2414,9 +2792,55 @@
       "workflows": []
     },
     {
+      "name": "web-game-rendering",
+      "path": "skills/web-game-rendering",
+      "description": "Render @arsenal/graphics scenes with 60-deg ortho camera, ACESFilmic, <150 draw-call batching, and adaptive scheduler. Use for \"arsenal graphics scene\" or \"draw call batching\".",
+      "aliases": [
+        "arsenal graphics scene",
+        "tabletop webgl rendering",
+        "draw call batching",
+        "infrastructure scene component",
+        "adaptive frame scheduler",
+        "60 deg orthographic camera"
+      ],
+      "keywords": [
+        "webgl2",
+        "threejs",
+        "graphics",
+        "infrastructurescene",
+        "orthographic",
+        "iso60",
+        "acesfilmic",
+        "batching",
+        "draw",
+        "calls",
+        "scheduler",
+        "fps",
+        "eco",
+        "pmrem"
+      ],
+      "composes": [
+        "premium-pbr-materials",
+        "build-3d",
+        "game-visual-quality-assurance"
+      ],
+      "requires": [
+        {
+          "capability": "browser",
+          "optional": false
+        },
+        {
+          "capability": "node",
+          "optional": false
+        }
+      ],
+      "risk": "medium",
+      "workflows": []
+    },
+    {
       "name": "working-agreements",
       "path": "skills/working-agreements",
-      "description": "The owner's standing rules for any coding agent, learned from their repeated instructions and corrections across coding agents. Use at the start of any coding, debugging, UI or automation task in the owner's repositories; before reporting work as done or fixed; before any commit, push, merge, deploy or paid model call; when touching secrets, git state or another agent's work; during long autonomous or overnight runs; and for any UI, visual design or animation change. A repository's AGENTS.md and the current task's explicit instructions take precedence.",
+      "description": "Owner standing rules for coding, debugging, UI, automation, releases, secrets, git state, and overnight runs. Repository AGENTS.md and explicit task instructions win.",
       "aliases": [
         "working agreements",
         "my rules",
