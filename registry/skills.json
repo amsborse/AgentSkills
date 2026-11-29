@@ -1733,6 +1733,38 @@
       "workflows": []
     },
     {
+      "name": "purchase-intelligence",
+      "path": "skills/purchase-intelligence",
+      "description": "India price timing, obsolescence & TCO.",
+      "aliases": [
+        "purchase intelligence",
+        "purchase timing",
+        "price history",
+        "deal heatmap",
+        "buy or wait",
+        "discount windows",
+        "obsolescence check",
+        "india laptop sales"
+      ],
+      "keywords": [
+        "purchase-intelligence",
+        "india-pricing",
+        "heatmap",
+        "flipkart",
+        "amazon-in",
+        "croma",
+        "reliance-digital",
+        "tco",
+        "obsolescence",
+        "sparkline",
+        "timing-signal"
+      ],
+      "composes": [],
+      "requires": [],
+      "risk": "low",
+      "workflows": []
+    },
+    {
       "name": "replicate-design",
       "path": "skills/replicate-design",
       "description": "Reproduce the feel and interactions of a reference site, image or video in the user's product, ethically: capture, map each effect to a technique, rebuild with the project's stack and brand, compare side by side. Never copies protected assets. Use for \"reproduce the interactions from this reference\".",
@@ -2304,6 +2336,37 @@
           "optional": false
         }
       ],
+      "risk": "low",
+      "workflows": []
+    },
+    {
+      "name": "visual-intelligence",
+      "path": "skills/visual-intelligence",
+      "description": "UI perception, numeric clarity & motion.",
+      "aliases": [
+        "visual intelligence",
+        "visual perception",
+        "numeric clarity",
+        "semantic colors",
+        "ranking table",
+        "voting table",
+        "financial clarity",
+        "data hierarchy"
+      ],
+      "keywords": [
+        "visual-intelligence",
+        "perception",
+        "tabular-nums",
+        "glass-surface",
+        "semantic-tokens",
+        "flip-animation",
+        "ranking-table",
+        "accessibility",
+        "wcag-aa",
+        "responsive"
+      ],
+      "composes": [],
+      "requires": [],
       "risk": "low",
       "workflows": []
     },

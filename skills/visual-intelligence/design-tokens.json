@@ -1,0 +1,58 @@
+{
+  "version": "1.0.0",
+  "spacing": {
+    "unit": 8,
+    "scalePx": {
+      "1": 4,
+      "2": 8,
+      "3": 12,
+      "4": 16,
+      "6": 24,
+      "8": 32,
+      "12": 48
+    }
+  },
+  "typography": {
+    "kpiMetric": { "size": "28px", "weight": 800, "lineHeight": 1.1 },
+    "heading": { "size": "20px", "weight": 700, "lineHeight": 1.25 },
+    "body": { "size": "14px", "weight": 500, "lineHeight": 1.45 },
+    "caption": { "size": "12px", "weight": 600, "lineHeight": 1.35 },
+    "numeralVariant": "tabular-nums"
+  },
+  "motion": {
+    "microMs": 180,
+    "rankFlipMs": 350,
+    "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "highlightFadeMs": 900
+  },
+  "themes": {
+    "dark": {
+      "background": "#0B1120",
+      "surface": "#151E2E",
+      "surfaceGlass": "rgba(21, 30, 46, 0.78)",
+      "border": "#2B3548",
+      "textPrimary": "#F1F5F9",
+      "textSecondary": "#94A3B8",
+      "savings": "#10B981",
+      "loss": "#F87171",
+      "pending": "#F59E0B",
+      "info": "#60A5FA",
+      "ai": "#A78BFA",
+      "firstPlace": "#F5C451"
+    },
+    "light": {
+      "background": "#F4F6FA",
+      "surface": "#FFFFFF",
+      "surfaceGlass": "rgba(255, 255, 255, 0.88)",
+      "border": "#CBD5E1",
+      "textPrimary": "#0F172A",
+      "textSecondary": "#475569",
+      "savings": "#047857",
+      "loss": "#B91C1C",
+      "pending": "#B45309",
+      "info": "#1D4ED8",
+      "ai": "#6D28D9",
+      "firstPlace": "#D97706"
+    }
+  }
+}

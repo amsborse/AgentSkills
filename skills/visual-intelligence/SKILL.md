@@ -1,35 +1,70 @@
 ---
 name: visual-intelligence
-description: Audit and improve any interface for visual perception, numeric clarity, semantic color, accessible data visualization, responsive alignment and meaningful motion. Use when designing, reviewing or refining any page, table, dashboard or application.
+description: UI perception, numeric clarity & motion.
+metadata:
+  aliases: "visual intelligence, visual perception, numeric clarity, semantic colors, ranking table, voting table, financial clarity, data hierarchy"
+  keywords: "visual-intelligence, perception, tabular-nums, glass-surface, semantic-tokens, flip-animation, ranking-table, accessibility, wcag-aa, responsive"
+  risk: "low"
 ---
+
 # Visual Intelligence
 
+Reusable cross-project design & implementation skill for transforming cluttered pages into calm, high-clarity decision interfaces. Combines frosted glass surfaces, restrained atmosphere, minimal clay icons, financial-dashboard numerical alignment, Linear-style table discipline, and meaningful motion across **web, desktop, and mobile**.
+
 ## Workflow
-1. Inspect existing implementation, screenshots, data and primary user task. Preserve existing functionality and data.
-2. Identify the three most important facts/actions. Remove redundant visible content; move secondary details into disclosure.
-3. Research relevant official design references (NN/g, Atlassian, IBM Carbon, Apple, Linear, Stripe). Record sources and distinguish observed patterns from recommendations.
-4. Create an annotated visual reference and component inventory before major implementation changes. Reuse existing components and tokens.
-5. Implement, capture desktop/mobile screenshots, test and iterate. Report actual measurements and unresolved defects.
+1. **Inspect before editing**: Review existing implementation, real application data, user screenshots, and primary decision task. Preserve all existing data and functionality.
+2. **Identify the top 3 facts & primary action**: Strip repetitive copy, redundant summary banners, and competing view switchers. Move secondary specs, warranty fine print, and long rationale into progressive disclosure (`ExpandableRow` or drawer/modal).
+3. **Ground in official design standards**: Consult Nielsen Norman Group (scanning & hierarchy), Atlassian Design (spacing & tokens), IBM Carbon (dense data tables), Apple HIG (clarity & touch targets), Linear (table rhythm), and Stripe (numerical alignment). Read files in `references/` before major UI changes.
+4. **Apply tokens & reusable primitives**: Reuse `design-tokens.json` (both dark `#0B1120/#151E2E` and daylight light themes) and the 12 component contracts documented in `examples/sutra-family-shopping/README.md`. Never hardcode decorative numbers or fake data.
+5. **Verify across viewports, themes & motion**: Capture screenshots at **390px** (mobile), **768px** (tablet), and **1440px** (desktop) in both Dark and Light themes. Score against `evaluation/visual-quality-checklist.md` (target >= 85/100; goal 90/100; no dimension below 7). Iterate until real rendered output passes.
 
-## Visual grammar
-Use aligned grids, optical balance, consistent row heights, 4/8/12/16/24/32/48px spacing, and three primary typography levels. Start with 14–16px body text, 20–24px headings and 28–36px key metrics. Use tabular numerals and right-align comparable values. Prefer neutral surfaces and thin dividers. Symmetry should support the task, not force equal-width columns.
+## Visual grammar & spacing
+- **8px spacing system** with `4px` micro increments (`4 / 8 / 12 / 16 / 24 / 32 / 48px`).
+- **3 typography levels**:
+  - Key KPI metric: `28–36px`, `font-weight: 800`, `tabular-nums`
+  - Page / card title: `18–24px`, `font-weight: 700`
+  - Table / body text: `14–15px` (secondary metadata `12px`)
+- **Tabular numerals**: Apply `font-variant-numeric: tabular-nums` to all prices, percentages, counts, ranks, and savings. Align comparable currency figures cleanly so eyes scan vertically without zigzagging.
+- **Row discipline**: Desktop ranking/comparison rows target ~`64–76px` height with clear 1px hairlines, optical balance across columns, and a restrained crown/highlight for `#1`.
 
-## Semantic tokens
-Suggested accents (adapt for contrast in each theme): success/savings/profit #10B981; negative/loss/risk #F87171; pending/caution #F59E0B; informational/active #60A5FA; AI/forecast #A78BFA; neutral/unknown #94A3B8. Encode meaning with signs, symbols or labels as well as color. Never use positive colors to imply an unverified benefit. Separate actuals and predictions. Use icons and emojis as recognizable semantic anchors, not decoration; provide accessible labels.
+## Semantic color system (`design-tokens.json`)
+Adapt contrast carefully for both Dark and Light themes (`>= 4.5:1` text, `>= 3:1` non-text UI):
+- **Canvas / Surface / Border (Dark)**: `#0B1120` / `#151E2E` / `#2B3548`; Primary `#F1F5F9`, Secondary `#94A3B8`
+- **Savings / Positive**: `#10B981` (signed green amount + `%`)
+- **Higher Cost / Risk**: `#F87171` (signed coral delta)
+- **Pending / Unverified**: `#F59E0B` (amber — never show missing prices as `$0` or unverified savings as green!)
+- **Information / Active**: `#60A5FA`
+- **AI Advisor / Forecast**: `#A78BFA` (violet sparkle, distinct from human consensus)
+- **First Place**: `#F5C451` (subtle crown on `#1`)
 
-## Visual components
-Use signed numeric deltas and sparklines for trends, aligned bars for comparisons, segmented bars for bounded progress, avatars for voting, and nodes/edges for real dependencies. Use dashed lines and ranges for forecasts. Display units, dates, denominators and basis of comparison. Never invent data or charts. Show missing values explicitly. Avoid charts when a number is clearer. Do not turn every page into a dashboard.
+Always pair color with a symbol, sign, or label (check vs dash, up vs down arrow, explicit `Unverified`) so meaning never relies on color alone.
 
-## Interaction
-Use progressive disclosure, meaningful hover/focus states, stable identities, 150–250ms micro-interactions, and 300–450ms rank movement where useful. Respect reduced motion. Preserve keyboard focus and scroll position. Test loading, empty, error, offline and dense states. Provide keyboard and touch access; target 44px touch controls where practical. Meet WCAG AA contrast (4.5:1 normal text, 3:1 large text and relevant nontext controls).
+## Reusable 12-component toolkit
+Separate pure visual components from business logic:
+- `AnimatedRankingTable` — `350ms` FLIP layout transitions, keyboard/scroll preservation, reduced motion support
+- `SemanticMetric` — KPI summary card with clay icon slot, large tabular value, semantic pill
+- `CurrencyComparison` — Local vs international price rows with inline SVG flags & conversion context
+- `SavingsIndicator` — Verified green savings, coral higher cost, or amber unverified badge
+- `ConsensusMeter` — Circular progress ring and segmented voter bar (`X / N`)
+- `VoterAvatar` — Fixed-slot circular avatar + vote status dot (check / dash / AI sparkle) + name reveal
+- `VoteButton` — Accessible toggle button (`aria-pressed`, `>= 40-44px` hit target)
+- `RankMovement` — Signed `↑ #N`, `↓ #N`, or neutral `—` movement indicator
+- `ExpandableRow` — Inline disclosure row for specs, warranty, links, and AI advisor notes
+- `ClayIcon` — Soft clay-lit inline vector icon badges
+- `GlassSurface` — Frosted glass panel with tonal rim highlights
+- `CategoryFilter` — Pill filter bar with icons and counts
 
-## Quality gates
-Score each dimension 0–10: scanning, hierarchy, alignment, spacing, numeric accuracy, semantic clarity, accessibility, interaction, responsiveness, visual restraint. Target >=85/100 with no dimension below 7; this is an internal rubric, not validated user research. Test whether users can locate the key fact and action in five seconds; do not claim measured success without testing. Capture before/after at 390, 768 and 1440px in both themes where supported. Check keyboard navigation and contrast. Never remove required data to meet a word-count target.
+## Supporting files & references
+- [design-tokens.json](design-tokens.json) — Machine-readable Dark & Light semantic tokens, spacing, type & motion curves
+- [references/visual-perception.md](references/visual-perception.md) — Scanning patterns, figure-ground separation & progressive disclosure
+- [references/semantic-colors.md](references/semantic-colors.md) — WCAG AA contrast pairs & non-deceptive financial encoding
+- [references/data-visualization.md](references/data-visualization.md) — Tabular alignment, consensus meters & honest comparisons
+- [references/motion-patterns.md](references/motion-patterns.md) — 350ms FLIP ranking animation, micro-interactions & reduced motion
+- [references/accessibility.md](references/accessibility.md) — Keyboard focus, ARIA semantics, screen reader labels & touch targets
+- [evaluation/visual-quality-checklist.md](evaluation/visual-quality-checklist.md) — 10-dimension scoring rubric (85+ gate, 90 target)
+- [examples/sutra-family-shopping/README.md](examples/sutra-family-shopping/README.md) — Reference architecture & component contracts
 
-## Deliverables
-Provide reference image or wireframe, reusable semantic tokens, component contracts, implementation changes, screenshot evidence, tests and remaining issues. Save improvements to the shared skills repository following existing conventions; do not overwrite unrelated skills.
-
-## References
+## External standards
 - https://www.nngroup.com/articles/good-visual-design/
 - https://www.nngroup.com/articles/eyetracking-tasks-efficient-scanning/
 - https://atlassian.design/foundations/spacing/
