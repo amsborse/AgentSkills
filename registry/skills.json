@@ -485,6 +485,34 @@
       "workflows": []
     },
     {
+      "name": "circadian-display-engine",
+      "path": "skills/circadian-display-engine",
+      "description": "Adaptive circadian display control architecture for Windows (Magnification API, Gamma LUT, Overlay fallback, WMI/DDC brightness) with bedtime schedule interpolation and instant reset.",
+      "aliases": [
+        "circadian display",
+        "melatonin friendly display",
+        "windows display filter",
+        "magnification color matrix"
+      ],
+      "keywords": [
+        "circadian",
+        "Magnification.dll",
+        "MagSetFullscreenColorEffect",
+        "SetDeviceGammaRamp",
+        "DisplayLink",
+        "HDR",
+        "brightness",
+        "bedtime schedule"
+      ],
+      "composes": [
+        "orange-lens-accessibility",
+        "peripheral-lighting-sync"
+      ],
+      "requires": [],
+      "risk": "medium",
+      "workflows": []
+    },
+    {
       "name": "coordinate-agents",
       "path": "skills/coordinate-agents",
       "description": "Split work across agents — delegate an isolated implementation to OpenAI Codex through codex-bridge in its own git worktree, run independent parts in parallel subagents, then review and integrate the results yourself. Includes the former /codex-frontend workflow. Use for \"use Codex for this\", \"delegate to Codex\", \"split this work\", \"run agents in parallel\" or \"orchestrate agents\".",
@@ -1969,6 +1997,60 @@
       "workflows": []
     },
     {
+      "name": "orange-lens-accessibility",
+      "path": "skills/orange-lens-accessibility",
+      "description": "Reusable Orange Lens Night Mode & Circadian palette system (Orange Glass, Golden Ember, Autumn Copper, Crimson OLED) with semantic tokens, contrast rules, and integration guidance for web, desktop, and mobile apps.",
+      "aliases": [
+        "orange lens",
+        "orange glass mode",
+        "orange glasses theme",
+        "circadian palette"
+      ],
+      "keywords": [
+        "orange lens",
+        "blue light glasses",
+        "accessibility",
+        "night palette",
+        "semantic tokens",
+        "high contrast",
+        "oled black"
+      ],
+      "composes": [
+        "circadian-display-engine",
+        "semantic-theme-engine"
+      ],
+      "requires": [],
+      "risk": "low",
+      "workflows": []
+    },
+    {
+      "name": "peripheral-lighting-sync",
+      "path": "skills/peripheral-lighting-sync",
+      "description": "Zero-conflict keyboard and peripheral RGB lighting synchronization across SteelSeries GameSense, Acer Predator WMI, and OpenRGB SDK with circadian dimming and auto-off before bedtime.",
+      "aliases": [
+        "peripheral lighting",
+        "keyboard rgb sync",
+        "steelseries gamesense night",
+        "acer predator rgb"
+      ],
+      "keywords": [
+        "SteelSeries GG",
+        "GameSense",
+        "coreProps.json",
+        "AcerGamingFunction",
+        "OpenRGB",
+        "RGB",
+        "night lighting"
+      ],
+      "composes": [
+        "circadian-display-engine",
+        "orange-lens-accessibility"
+      ],
+      "requires": [],
+      "risk": "low",
+      "workflows": []
+    },
+    {
       "name": "premium-industrial-art-direction",
       "path": "skills/premium-industrial-art-direction",
       "description": "Apply Carbon v1.0 palette, 45/25/15/10/5 material balance, anti-whitewashing, and Lights-Off rules. Use for \"art direction\", \"carbon palette\" or \"fix whitewashed 3D\".",
@@ -2548,6 +2630,33 @@
           "optional": false
         }
       ],
+      "risk": "low",
+      "workflows": []
+    },
+    {
+      "name": "semantic-theme-engine",
+      "path": "skills/semantic-theme-engine",
+      "description": "Semantic web and Chrome extension theme remapping engine that prevents white page flashes, preserves charts/media, supports dynamic SPAs/code editors, and avoids double-filtering with OS display engines.",
+      "aliases": [
+        "semantic theme engine",
+        "chrome semantic dark mode",
+        "anti-flash content script"
+      ],
+      "keywords": [
+        "chrome extension",
+        "MV3",
+        "semantic remapping",
+        "document_start",
+        "SVG feColorMatrix",
+        "anti-double-filter",
+        "ChatGPT",
+        "GitHub",
+        "Gmail"
+      ],
+      "composes": [
+        "orange-lens-accessibility"
+      ],
+      "requires": [],
       "risk": "low",
       "workflows": []
     },

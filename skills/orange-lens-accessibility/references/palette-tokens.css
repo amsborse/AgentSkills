@@ -1,0 +1,55 @@
+:root[data-night-mode="orange-lens"] {
+  color-scheme: dark;
+  --night-bg: #000000;
+  --night-surface: #080808;
+  --night-surface-2: #0c0c0c;
+  --night-text: #cccccc;
+  --night-text-2: #999999;
+  --night-highlight: #00cc00;
+  --night-success: #00dd00;
+  --night-warning: #ff9900;
+  --night-error: #ff3030;
+  --night-border: #303030;
+}
+
+:root[data-night-mode="golden-ember"] {
+  color-scheme: dark;
+  --night-bg: #000000;
+  --night-surface: #161000;
+  --night-surface-2: #1e1600;
+  --night-text: #ddbb66;
+  --night-text-2: #b39246;
+  --night-highlight: #ffcc00;
+  --night-success: #ccbb33;
+  --night-warning: #dd7700;
+  --night-error: #ff3300;
+  --night-border: #443200;
+}
+
+:root[data-night-mode="autumn-copper"] {
+  color-scheme: dark;
+  --night-bg: #000000;
+  --night-surface: #1a0800;
+  --night-surface-2: #240c00;
+  --night-text: #dd8800;
+  --night-text-2: #aa6600;
+  --night-highlight: #ffaa00;
+  --night-success: #cc8800;
+  --night-warning: #bb5500;
+  --night-error: #ff2200;
+  --night-border: #4a1e00;
+}
+
+:root[data-night-mode="crimson-oled"] {
+  color-scheme: dark;
+  --night-bg: #000000;
+  --night-surface: #140000;
+  --night-surface-2: #1e0000;
+  --night-text: #dd3300;
+  --night-text-2: #a82400;
+  --night-highlight: #ff5500;
+  --night-success: #cc3300;
+  --night-warning: #bb2200;
+  --night-error: #ff0000;
+  --night-border: #440800;
+}
