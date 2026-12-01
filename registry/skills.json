@@ -513,6 +513,37 @@
       "workflows": []
     },
     {
+      "name": "cloudflare-domain-setup",
+      "path": "skills/cloudflare-domain-setup",
+      "description": "Configure Cloudflare domains via official REST APIs — DNS, GitHub Pages, 301 redirects, Email Routing, Resend outbound SMTP, Workers custom domains, and Spaceship nameservers.",
+      "aliases": [
+        "cloudflare domain",
+        "setup domain",
+        "domain dns",
+        "email routing",
+        "domain redirect",
+        "spaceship cloudflare"
+      ],
+      "keywords": [
+        "cloudflare",
+        "domain",
+        "dns",
+        "github pages",
+        "redirect",
+        "email routing",
+        "resend",
+        "workers",
+        "spaceship",
+        "nameservers",
+        "ssl",
+        "subdomain"
+      ],
+      "composes": [],
+      "requires": [],
+      "risk": "medium",
+      "workflows": []
+    },
+    {
       "name": "coordinate-agents",
       "path": "skills/coordinate-agents",
       "description": "Split work across agents — delegate an isolated implementation to OpenAI Codex through codex-bridge in its own git worktree, run independent parts in parallel subagents, then review and integrate the results yourself. Includes the former /codex-frontend workflow. Use for \"use Codex for this\", \"delegate to Codex\", \"split this work\", \"run agents in parallel\" or \"orchestrate agents\".",
