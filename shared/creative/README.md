@@ -54,6 +54,10 @@ listeners), **medium** (per-frame JS or a library), **high** (WebGL, video, cont
 | Animated illustrations | `techniques/animated-illustrations.md` | low–medium | create-visuals |
 | Environmental lighting | `techniques/environmental-lighting.md` | medium–high | build-3d |
 | Responsive scene transitions | `techniques/scene-transitions.md` | medium | build-animation, build-3d |
+| Depth-map relighting | `techniques/depth-relighting.md` | medium | build-animation, build-3d |
+| Papercraft folds | `techniques/papercraft-folds.md` | low–medium | add-interactions, build-animation |
+| Living ink | `techniques/living-ink.md` | low–medium | create-visuals, add-interactions |
+| Character choreography | `techniques/character-choreography.md` | medium | add-interactions, build-animation |
 
 Techniques marked with a **Ready-made recipe** line have a working implementation in
 `recipes/`; use it before writing the effect from the description.
