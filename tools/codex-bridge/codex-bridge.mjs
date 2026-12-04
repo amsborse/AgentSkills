@@ -24,14 +24,20 @@ const GENERATED = path.join(CODEX_HOME, "generated_images");
 const DEPTH_VAR = "CODEX_BRIDGE_ACTIVE";
 const IS_WIN = process.platform === "win32";
 
-const AGENTS = { codex: "Codex", opencode: "OpenCode", antigravity: "Antigravity" };
+const AGENTS = {
+  codex: "Codex",
+  opencode: "OpenCode",
+  antigravity: "Antigravity",
+  "antigravity-2": "Antigravity (Oracle Pro)",
+  ollama: "Ollama (Local)",
+};
 // Matched against errors and stderr of a failed run, for every agent.
 const QUOTA_RE = /quota|rate.?limit|resource.?exhausted|usage.?limit|too many requests|\b429\b|credits? (?:exhausted|depleted)|out of credits/i;
 // OpenCode runs are limited to the flat-rate OpenCode Go subscription; other providers bill per token.
 const OPENCODE_PROVIDER = "opencode-go/";
 const OPENCODE_DEFAULT_MODEL = "opencode-go/kimi-k3";
 
-const contract = agent => `You are ${AGENTS[agent]}, invoked as a specialist by Claude Code, which is the primary architect and final reviewer.
+const contract = agent => `You are ${AGENTS[agent]}, invoked as a specialist by the orchestrating agent.
 Rules for this task:
 - Do only the task below, inside the working directory you were given. Do not touch unrelated files.
 - Do not delegate to other agents and do not run the \`claude\`, \`codex\`, \`opencode\`, \`agy\` or \`codex-bridge\` commands.
@@ -136,7 +142,7 @@ function opencodeAuth(exe) {
   return /OpenCode Go/i.test(out) ? "opencode-go-stored" : "logged-out";
 }
 
-function runOpencode(kind, task, run, opts, sandbox) {
+function runOpencode(kind, task, run, opts, sandbox, onDone = null) {
   const exe = resolveOpencode();
   if (opencodeAuth(exe) !== "opencode-go-stored") fail("No OpenCode Go credential is stored. Run `opencode auth login` (OpenCode Go) yourself, then retry.");
   const prompt = contract("opencode") + task;
@@ -167,7 +173,7 @@ function runOpencode(kind, task, run, opts, sandbox) {
     },
     // OpenCode has no output file, so the final text part becomes last-message.md.
     lastMessage: () => texts.at(-1) || "",
-  }, run, opts);
+  }, run, opts, onDone);
 }
 
 // ---------- antigravity (agy) ----------
@@ -197,7 +203,7 @@ function agySettings(sandbox) {
   return JSON.stringify({ permissions });
 }
 
-function runAntigravity(kind, task, run, opts, sandbox) {
+function runAntigravity(kind, task, run, opts, sandbox, onDone = null) {
   const exe = resolveAgy();
   const prompt = contract("antigravity") + task;
   fs.writeFileSync(path.join(run.dir, "prompt.md"), prompt);
@@ -230,7 +236,75 @@ function runAntigravity(kind, task, run, opts, sandbox) {
     lastMessage: () => String(response ?? deltas).trim(),
     // agy can exit 0 without a result event (e.g. "no output produced"); that is a failure, not ok.
     finalize(state) { if (response === null && !state.errors.length) state.errors.push("agy produced no result event"); },
-  }, run, opts);
+  }, run, opts, onDone);
+}
+
+function runAntigravity2(kind, task, run, opts, sandbox, onDone = null) {
+  const prompt = contract("antigravity-2") + task;
+  fs.writeFileSync(path.join(run.dir, "prompt.md"), prompt);
+  const hosts = process.env.AGY2_SSH_HOST ? [process.env.AGY2_SSH_HOST] : ["sutra-oracle", "sutra-oracle-2"];
+  const extra = [];
+  if (opts.model) extra.push("--model", opts.model);
+  if (opts.effort) extra.push("--effort", opts.effort);
+  const payload = JSON.stringify({
+    prompt,
+    settings: agySettings(sandbox),
+    extra,
+    cd: opts.cd || null,
+  });
+  const remoteNode = [
+    'const fs=require("fs"),os=require("os"),path=require("path"),{spawnSync}=require("child_process");',
+    'const d=JSON.parse(fs.readFileSync(0,"utf8"));',
+    'const env={...process.env};',
+    'for(const k of Object.keys(env))if(/_API_KEY$/i.test(k)||k==="GOOGLE_APPLICATION_CREDENTIALS")delete env[k];',
+    'const agy=path.join(os.homedir(),".local","bin","agy");',
+    'const cwd=(d.cd&&fs.existsSync(d.cd))?d.cd:(fs.existsSync(path.join(os.homedir(),"Sutra"))?path.join(os.homedir(),"Sutra"):os.homedir());',
+    'const args=["-p",d.prompt,"--output-format","stream-json","--sandbox","--disable-slash-commands","--settings",d.settings,...d.extra];',
+    'const r=spawnSync(agy,args,{cwd,env,stdio:["ignore","inherit","inherit"],encoding:"utf8"});',
+    'process.exit(r.status??1);',
+  ].join("");
+  const remoteCmd = `node -e '${remoteNode}'`;
+
+  const tryHost = idx => {
+    const host = hosts[idx];
+    let deltas = "", response = null;
+    execute(kind, {
+      exe: "ssh",
+      args: ["-o", "BatchMode=yes", "-o", "ConnectTimeout=5", host, remoteCmd],
+      env: agyEnv(),
+      agent: "antigravity-2",
+      stdinData: payload,
+      onEvent(ev, state) {
+        if (ev.event === "init" && ev.conversation_id) state.threadId = ev.conversation_id;
+        const step = ev.step_update;
+        if (step?.step_type === "agent_response" && step.text_delta) deltas += step.text_delta;
+        if (ev.event === "error" || ev.error) state.errors.push(ev.error?.message || ev.message || JSON.stringify(ev.error || ev));
+        const res = ev.result;
+        if (ev.event === "result" && res) {
+          state.threadId ||= res.conversation_id || null;
+          response = res.response ?? null;
+          if (res.usage) state.usage = { ...res.usage, turns: res.num_turns ?? null };
+          if (res.status !== "SUCCESS") state.errors.push(`agy result status ${res.status}${res.error ? `: ${res.error.message || res.error}` : ""}`);
+          const denied = res.denied_actions || [];
+          if (denied.length && !String(response || "").trim()) state.errors.push(`Denied by sandbox rules: ${denied.map(d => typeof d === "string" ? d : JSON.stringify(d)).join("; ")}`);
+        }
+      },
+      lastMessage: () => String(response ?? deltas).trim(),
+      finalize(state) { if (response === null && !state.errors.length) state.errors.push(`antigravity-2 (${host}) produced no result event`); },
+    }, run, opts, (summary, code) => {
+      if (summary.status !== "ok" && code === 1 && summary.exitCode === 255 && idx + 1 < hosts.length) {
+        tryHost(idx + 1);
+        return;
+      }
+      if (onDone) {
+        onDone(summary, code);
+        return;
+      }
+      process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
+      process.exit(code);
+    });
+  };
+  tryHost(0);
 }
 
 function authMode(exe) {
@@ -405,8 +479,8 @@ function findRollout(threadId) {
   return null;
 }
 
-function execute(kind, backend, run, opts) {
-  const { exe, args, env } = backend;
+function execute(kind, backend, run, opts, onDone = null) {
+  const { exe, args, env, stdinData } = backend;
   const timeoutSec = Number(opts.timeout || 900);
   const lastPath = path.join(run.dir, "last-message.md");
   const eventsPath = path.join(run.dir, "events.jsonl");
@@ -414,7 +488,16 @@ function execute(kind, backend, run, opts) {
   const started = Date.now();
   const events = fs.createWriteStream(eventsPath);
   const stderr = fs.createWriteStream(path.join(run.dir, "stderr.log"));
-  const child = spawn(exe, args, { cwd: run.cwd, env, stdio: ["ignore", "pipe", "pipe"], detached: !IS_WIN, windowsHide: true });
+  const child = spawn(exe, args, {
+    cwd: run.cwd,
+    env,
+    stdio: [stdinData !== undefined ? "pipe" : "ignore", "pipe", "pipe"],
+    detached: !IS_WIN,
+    windowsHide: true,
+  });
+  if (stdinData !== undefined && child.stdin) {
+    child.stdin.end(stdinData);
+  }
   fs.writeFileSync(path.join(run.dir, "pid"), String(child.pid));
   writeStatus(run, { kind, agent: backend.agent, status: "running", pid: child.pid, startedAt: new Date(started).toISOString(), timeoutSec });
 
@@ -443,6 +526,9 @@ function execute(kind, backend, run, opts) {
 
   child.on("close", code => {
     clearTimeout(timer);
+    process.off("SIGINT", onSignal);
+    process.off("SIGTERM", onSignal);
+    process.off("SIGHUP", onSignal);
     events.end(); stderr.end();
     const externallyCancelled = fs.existsSync(path.join(run.dir, "cancelled"));
     if (backend.finalize && !timedOut && !cancelled && !externallyCancelled) backend.finalize(state);
@@ -467,8 +553,13 @@ function execute(kind, backend, run, opts) {
     }
     writeStatus(run, { ...summary, lastMessage: undefined, finishedAt: new Date().toISOString() });
     try { fs.unlinkSync(path.join(run.dir, "pid")); } catch {}
+    const exitCode = status === "ok" ? 0 : 1;
+    if (onDone) {
+      onDone(summary, exitCode);
+      return;
+    }
     process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
-    process.exit(status === "ok" ? 0 : 1);
+    process.exit(exitCode);
   });
 }
 
@@ -478,28 +569,235 @@ function guardRecursion() {
 
 function agentOf(opts) {
   const agent = opts.agent || "codex";
-  if (!AGENTS[agent]) fail(`--agent must be one of: ${Object.keys(AGENTS).join(", ")}`);
+  if (agent === "auto") return "auto";
+  if (!AGENTS[agent]) fail(`--agent must be one of: ${[...Object.keys(AGENTS), "auto"].join(", ")}`);
   if (agent !== "codex")
     for (const f of ["worktree", "assets-dir", "ephemeral", "allow-api-key"]) if (opts[f]) fail(`--${f} is Codex-only; it is not supported with --agent ${agent}.`);
-  if (agent === "antigravity" && opts.images.length) fail("--image is not supported with --agent antigravity; reference image paths in the prompt instead.");
+  if ((agent === "antigravity" || agent === "antigravity-2") && opts.images.length) fail(`--image is not supported with --agent ${agent}; reference image paths in the prompt instead.`);
   return agent;
 }
 
-function cmdRun(opts) {
-  guardRecursion();
-  const agent = agentOf(opts);
-  const exe = agent === "codex" ? resolveExe() : null;
-  if (exe) requireSubscriptionAuth(exe, opts["allow-api-key"]);
-  const cwd = path.resolve(opts.cd || process.cwd());
-  if (!fs.existsSync(cwd)) fail(`Working directory does not exist: ${cwd}`);
-  const task = readPrompt(opts).trim();
-  if (!task) fail("No prompt. Pass --prompt, --prompt-file, positional text, or stdin.");
-  const sandbox = opts.sandbox || "read-only";
-  if (!["read-only", "workspace-write"].includes(sandbox)) fail("--sandbox must be read-only or workspace-write (danger-full-access is not exposed).");
-  for (const img of opts.images) if (!fs.existsSync(img)) fail(`Image not found: ${img}`);
-  const run = newRun(opts.kind || "exec", cwd);
-  if (agent === "opencode") return runOpencode(opts.kind || "exec", task, run, opts, sandbox);
-  if (agent === "antigravity") return runAntigravity(opts.kind || "exec", task, run, opts, sandbox);
+const SLOT_TO_BRIDGE_AGENT = {
+  "codex-cli": "codex",
+  codex: "codex",
+  "antigravity-cli-2": "antigravity-2",
+  "antigravity-2": "antigravity-2",
+  "antigravity-cli": "antigravity",
+  antigravity: "antigravity",
+  opencode: "opencode",
+  "ollama-local": "ollama",
+  ollama: "ollama",
+};
+
+async function isOllamaReachable(endpoint = "http://127.0.0.1:11434") {
+  try {
+    const res = await fetch(`${String(endpoint).replace(/\/+$/, "")}/api/tags`, {
+      headers: { Connection: "close" },
+      signal: AbortSignal.timeout(350),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function resolveLocalWorkerRouting(task, opts, sandbox) {
+  const fallback = { available: false, proactive: false, tailEligible: false, size: "M", reason: "unavailable" };
+  if (
+    process.env.CODEX_BRIDGE_NO_OLLAMA === "1" ||
+    opts.worktree ||
+    opts["assets-dir"] ||
+    opts.ephemeral ||
+    opts["allow-api-key"] ||
+    opts.images.length > 0
+  ) {
+    return fallback;
+  }
+  const qpOverride = process.env.QUOTA_PRIORITY_FILE;
+  if (qpOverride) {
+    try {
+      const overrideCfg = JSON.parse(fs.readFileSync(qpOverride, "utf8"));
+      if (!overrideCfg?.localWorker?.enabled) return fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  const banditPath = path.join(HOME, ".agents", "local-worker", "task-bandit.mjs");
+  if (!fs.existsSync(banditPath)) return fallback;
+  try {
+    const { pathToFileURL } = await import("node:url");
+    const bandit = await import(pathToFileURL(banditPath).href);
+    const policy = bandit.loadPolicy();
+    if (!policy.enabled) return fallback;
+    if (!(await isOllamaReachable(policy.endpoint))) return fallback;
+    const size = bandit.estimateTaskSize(task, { size: opts.size });
+    const summary = bandit.getLedgerSummary();
+    const decision = bandit.shouldRouteToLocal(size, policy, summary);
+    return {
+      available: true,
+      proactive: Boolean(decision.useLocal),
+      tailEligible: size === "S" || size === "M",
+      size,
+      exploratory: Boolean(decision.exploratory),
+      reason: decision.reason,
+      policy,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function runOllama(kind, task, run, opts, sandbox, cwd, onDone = null) {
+  const workerScript = path.join(HOME, ".agents", "local-worker", "ollama-worker.mjs");
+  if (!fs.existsSync(workerScript)) fail(`Local worker script not found: ${workerScript}`);
+  const prompt = contract("ollama") + task;
+  const promptFile = path.join(run.dir, "prompt.md");
+  fs.writeFileSync(promptFile, prompt);
+  const timeoutSec = Number(opts.timeout || 120);
+  const args = [workerScript, "--cd", cwd, "--sandbox", sandbox, "--prompt-file", promptFile, "--kind", kind, "--timeout", String(timeoutSec)];
+  if (opts.model) args.push("--model", opts.model);
+  if (opts.size) args.push("--size", opts.size);
+
+  fs.writeFileSync(path.join(run.dir, "command.json"), JSON.stringify({ agent: "ollama", exe: process.execPath, args, cwd: run.cwd }, null, 2));
+  const started = Date.now();
+  const stderr = fs.createWriteStream(path.join(run.dir, "stderr.log"));
+  const child = spawn(process.execPath, args, {
+    cwd: run.cwd,
+    env: childEnv(),
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: !IS_WIN,
+    windowsHide: true,
+  });
+  fs.writeFileSync(path.join(run.dir, "pid"), String(child.pid));
+  writeStatus(run, { kind, agent: "ollama", status: "running", pid: child.pid, startedAt: new Date(started).toISOString(), timeoutSec });
+
+  let stdout = "", timedOut = false, cancelled = false;
+  child.stdout.on("data", chunk => { stdout += chunk.toString("utf8"); });
+  child.stderr.pipe(stderr);
+
+  const timer = setTimeout(() => { timedOut = true; killTree(child.pid); }, timeoutSec * 1000);
+  const onSignal = () => { cancelled = true; killTree(child.pid); };
+  process.on("SIGINT", onSignal);
+  process.on("SIGTERM", onSignal);
+  process.on("SIGHUP", onSignal);
+
+  child.on("close", code => {
+    clearTimeout(timer);
+    process.off("SIGINT", onSignal);
+    process.off("SIGTERM", onSignal);
+    process.off("SIGHUP", onSignal);
+    stderr.end();
+
+    let parsed = {};
+    try { parsed = JSON.parse(stdout.trim() || "{}"); } catch {}
+    const lastMessage = String(parsed.lastMessage || "").trim();
+    const lastPath = path.join(run.dir, "last-message.md");
+    if (lastMessage) fs.writeFileSync(lastPath, lastMessage + "\n");
+
+    const errors = parsed.error ? [String(parsed.error)] : [];
+    const status = timedOut ? "timeout" : cancelled ? "cancelled" : (code === 0 && parsed.status === "ok" && !parsed.needsEscalation) ? "ok" : "failed";
+    const summary = {
+      runId: run.id, kind, agent: "ollama", status, exitCode: code, threadId: null,
+      model: parsed.model || null, taskSize: parsed.taskSize || opts.size || null,
+      filesChanged: parsed.filesChanged || [], needsEscalation: Boolean(parsed.needsEscalation || status !== "ok"),
+      durationSec: Math.round((Date.now() - started) / 1000),
+      usage: null, errors, assets: [],
+      lastMessagePath: fs.existsSync(lastPath) ? lastPath : null,
+      runDir: run.dir, lastMessage,
+    };
+    writeStatus(run, { ...summary, lastMessage: undefined, finishedAt: new Date().toISOString() });
+    try { fs.unlinkSync(path.join(run.dir, "pid")); } catch {}
+    const exitCode = status === "ok" ? 0 : 1;
+    if (onDone) { onDone(summary, exitCode); return; }
+    process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
+    process.exit(exitCode);
+  });
+}
+
+function hasOpencodeReady() {
+  try {
+    const own = process.env.OPENCODE_EXE;
+    let exe = own && fs.existsSync(own) ? own : null;
+    if (!exe) {
+      const npm = process.env.APPDATA && path.join(process.env.APPDATA, "npm", "node_modules", "@opencode", "cli", "bin", "opencode.exe");
+      if (npm && fs.existsSync(npm)) exe = npm;
+    }
+    if (!exe) {
+      const r = spawnSync(IS_WIN ? "where.exe" : "which", [IS_WIN ? "opencode.exe" : "opencode"], { encoding: "utf8" });
+      exe = (r.stdout || "").split(/\r?\n/).map(s => s.trim()).find(p => p && fs.existsSync(p)) || null;
+    }
+    return Boolean(exe && opencodeAuth(exe) === "opencode-go-stored");
+  } catch {
+    return false;
+  }
+}
+
+async function resolveAutoChain(opts, sandbox, task = "") {
+  if (opts.worktree || opts["assets-dir"] || opts.ephemeral || opts["allow-api-key"] || opts.images.length > 0) {
+    return ["codex"];
+  }
+
+  let orderedProviders = null;
+  const qpOverride = process.env.QUOTA_PRIORITY_FILE;
+  const pickerPath = path.join(HOME, ".agents", "scripts", "quota-pick.mjs");
+
+  if (!qpOverride && fs.existsSync(pickerPath)) {
+    try {
+      const r = spawnSync(process.execPath, [pickerPath, "--json"], {
+        encoding: "utf8",
+        timeout: 5000,
+        windowsHide: true,
+      });
+      if (r.status === 0 && r.stdout) {
+        const parsed = JSON.parse(r.stdout);
+        if (Array.isArray(parsed.slots)) {
+          orderedProviders = parsed.slots.filter(s => s && s.available).map(s => s.provider);
+        }
+      }
+    } catch {}
+  }
+
+  if (!orderedProviders) {
+    const qpPath = qpOverride || path.join(HOME, ".agents", "quota-priority.json");
+    try {
+      const cfg = JSON.parse(fs.readFileSync(qpPath, "utf8"));
+      if (Array.isArray(cfg.priority) && cfg.priority.length > 0) orderedProviders = cfg.priority;
+      else if (Array.isArray(cfg.manualOrder) && cfg.manualOrder.length > 0) orderedProviders = cfg.manualOrder;
+    } catch {}
+  }
+
+  if (!orderedProviders || orderedProviders.length === 0) {
+    orderedProviders = ["codex-cli", "antigravity-cli-2", "antigravity-cli"];
+  }
+
+  const chain = [];
+  for (const p of orderedProviders) {
+    const mapped = SLOT_TO_BRIDGE_AGENT[p];
+    if (!mapped) continue;
+    if (mapped === "antigravity-2" && ((sandbox === "workspace-write" && IS_WIN) || process.env.CODEX_BRIDGE_NO_AGY2 === "1")) {
+      continue;
+    }
+    if (mapped === "opencode" && !process.env.OPENCODE_EXE && !hasOpencodeReady()) {
+      continue;
+    }
+    if (!chain.includes(mapped)) chain.push(mapped);
+  }
+
+  const baseChain = chain.length > 0 ? chain : ["codex", "antigravity"];
+  const local = await resolveLocalWorkerRouting(task, opts, sandbox);
+  if (local.available && !baseChain.includes("ollama")) {
+    if (local.proactive) {
+      baseChain.unshift("ollama");
+    } else if (local.tailEligible) {
+      baseChain.push("ollama");
+    }
+  }
+  return baseChain;
+}
+
+function runCodexSingle(kind, task, run, opts, sandbox, cwd, onDone = null) {
+  const exe = resolveExe();
+  requireSubscriptionAuth(exe, opts["allow-api-key"]);
   const prompt = contract("codex") + task;
   fs.writeFileSync(path.join(run.dir, "prompt.md"), prompt);
   // stdin stays closed (exec otherwise waits on it), so the prompt goes on the command line,
@@ -519,28 +817,12 @@ function cmdRun(opts) {
   }
   for (const img of opts.images) args.push("-i", img);
   args.push("--", prompt);
-  execute(opts.kind || "exec", codexBackend(args, run, exe), run, opts);
+  execute(kind, codexBackend(args, run, exe), run, opts, onDone);
 }
 
-function reviewTarget(opts) {
-  return opts.base ? `the changes on the current branch relative to \`${opts.base}\` (git diff ${opts.base}...HEAD)`
-    : opts.commit ? `the changes introduced by commit ${opts.commit} (git show ${opts.commit})`
-    : "the uncommitted changes: staged, unstaged and untracked files (git status, git diff HEAD, and read untracked files)";
-}
-
-function cmdReview(opts) {
-  guardRecursion();
-  const agent = agentOf(opts);
-  const exe = agent === "codex" ? resolveExe() : null;
-  if (exe) requireSubscriptionAuth(exe, opts["allow-api-key"]);
-  const cwd = path.resolve(opts.cd || process.cwd());
-  if (!isGitRepo(cwd)) fail(`Not a git repository: ${cwd}. Use \`run --kind review --sandbox read-only\` for non-git folders.`);
-  const run = newRun("review", cwd);
-  if (agent !== "codex") {
-    // OpenCode and Antigravity have no review preset: state the target in the prompt and run read-only.
-    const focus = readPrompt(opts).trim() || "Look for bugs, regressions, performance problems, unnecessary complexity and missing tests. List findings most severe first, with file:line.";
-    return (agent === "opencode" ? runOpencode : runAntigravity)("review", `Review ${reviewTarget(opts)}. Review only; do not modify any file. ${focus}`, run, opts, "read-only");
-  }
+function runCodexReviewSingle(run, opts, cwd, onDone = null) {
+  const exe = resolveExe();
+  requireSubscriptionAuth(exe, opts["allow-api-key"]);
   const args = ["exec", "review", "-c", 'sandbox_mode="read-only"'];
   if (opts.model) args.push("-m", opts.model);
   const focus = readPrompt(opts).trim();
@@ -554,7 +836,88 @@ function cmdReview(opts) {
     fs.writeFileSync(path.join(run.dir, "prompt.md"), text);
     args.push("--", text);
   }
-  execute("review", codexBackend(args, run, exe), run, opts);
+  execute("review", codexBackend(args, run, exe), run, opts, onDone);
+}
+
+function runAutoChain(kind, chain, task, opts, sandbox, cwd, isReview) {
+  const failedAgents = [];
+  const launch = idx => {
+    const agent = chain[idx];
+    const run = newRun(kind, cwd);
+    const onDone = (summary, code) => {
+      if (summary.status === "ok") {
+        if (failedAgents.length > 0) summary.failoverFrom = [...failedAgents];
+        process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
+        process.exit(0);
+        return;
+      }
+      if ((summary.quotaExhausted === true || (agent === "ollama" && summary.needsEscalation === true)) && idx + 1 < chain.length) {
+        failedAgents.push(agent);
+        launch(idx + 1);
+        return;
+      }
+      if (failedAgents.length > 0) summary.failoverFrom = [...failedAgents];
+      process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
+      process.exit(code);
+    };
+    if (agent === "ollama") return runOllama(kind, task, run, opts, sandbox, cwd, onDone);
+    if (agent === "codex") {
+      if (isReview) return runCodexReviewSingle(run, opts, cwd, onDone);
+      return runCodexSingle(kind, task, run, opts, sandbox, cwd, onDone);
+    }
+    if (agent === "opencode") return runOpencode(kind, task, run, opts, sandbox, onDone);
+    if (agent === "antigravity-2") return runAntigravity2(kind, task, run, opts, sandbox, onDone);
+    return runAntigravity(kind, task, run, opts, sandbox, onDone);
+  };
+  launch(0);
+}
+
+async function cmdRun(opts) {
+  guardRecursion();
+  const agent = agentOf(opts);
+  const cwd = path.resolve(opts.cd || process.cwd());
+  if (!fs.existsSync(cwd)) fail(`Working directory does not exist: ${cwd}`);
+  const task = readPrompt(opts).trim();
+  if (!task) fail("No prompt. Pass --prompt, --prompt-file, positional text, or stdin.");
+  const sandbox = opts.sandbox || "read-only";
+  if (!["read-only", "workspace-write"].includes(sandbox)) fail("--sandbox must be read-only or workspace-write (danger-full-access is not exposed).");
+  for (const img of opts.images) if (!fs.existsSync(img)) fail(`Image not found: ${img}`);
+  const kind = opts.kind || "exec";
+  if (agent === "auto") {
+    const chain = await resolveAutoChain(opts, sandbox, task);
+    return runAutoChain(kind, chain, task, opts, sandbox, cwd, false);
+  }
+  const run = newRun(kind, cwd);
+  if (agent === "ollama") return runOllama(kind, task, run, opts, sandbox, cwd);
+  if (agent === "opencode") return runOpencode(kind, task, run, opts, sandbox);
+  if (agent === "antigravity") return runAntigravity(kind, task, run, opts, sandbox);
+  if (agent === "antigravity-2") return runAntigravity2(kind, task, run, opts, sandbox);
+  return runCodexSingle(kind, task, run, opts, sandbox, cwd);
+}
+
+function reviewTarget(opts) {
+  return opts.base ? `the changes on the current branch relative to \`${opts.base}\` (git diff ${opts.base}...HEAD)`
+    : opts.commit ? `the changes introduced by commit ${opts.commit} (git show ${opts.commit})`
+    : "the uncommitted changes: staged, unstaged and untracked files (git status, git diff HEAD, and read untracked files)";
+}
+
+async function cmdReview(opts) {
+  guardRecursion();
+  const agent = agentOf(opts);
+  const cwd = path.resolve(opts.cd || process.cwd());
+  if (!isGitRepo(cwd)) fail(`Not a git repository: ${cwd}. Use \`run --kind review --sandbox read-only\` for non-git folders.`);
+  const focus = readPrompt(opts).trim() || "Look for bugs, regressions, performance problems, unnecessary complexity and missing tests. List findings most severe first, with file:line.";
+  const reviewPrompt = `Review ${reviewTarget(opts)}. Review only; do not modify any file. ${focus}`;
+  if (agent === "auto") {
+    const chain = await resolveAutoChain(opts, "read-only", reviewPrompt);
+    return runAutoChain("review", chain, reviewPrompt, opts, "read-only", cwd, true);
+  }
+  const run = newRun("review", cwd);
+  if (agent === "ollama") return runOllama("review", reviewPrompt, run, opts, "read-only", cwd);
+  if (agent === "opencode") return runOpencode("review", reviewPrompt, run, opts, "read-only");
+  if (agent === "antigravity") return runAntigravity("review", reviewPrompt, run, opts, "read-only");
+  if (agent === "antigravity-2") return runAntigravity2("review", reviewPrompt, run, opts, "read-only");
+  return runCodexReviewSingle(run, opts, cwd);
 }
 
 function readStatus(id) {
@@ -644,9 +1007,11 @@ switch (sub) {
   case "raw": cmdRaw(rest); break;
   default:
     process.stdout.write(`usage: codex-bridge <run|review|cancel|list|doctor|raw> [options]
-  run     [--agent codex|opencode|antigravity] --cd DIR [--sandbox read-only|workspace-write] [--timeout SEC=900] [--prompt TEXT | --prompt-file F | stdin]
+  run     [--agent auto|ollama|codex|antigravity-2|opencode|antigravity] --cd DIR [--sandbox read-only|workspace-write] [--size S|M|L] [--timeout SEC=900] [--prompt TEXT | --prompt-file F | stdin]
           [--image F]... [--assets-dir DIR] [--asset-prefix NAME] [--worktree] [--add-dir DIR]... [--model M] [--effort low|medium|high|xhigh] [--kind LABEL]
-  review  [--agent codex|opencode|antigravity] --cd REPO [--base BRANCH | --commit SHA | (default) uncommitted] [--prompt FOCUS] [--timeout SEC]
+  review  [--agent auto|codex|antigravity-2|opencode|antigravity] --cd REPO [--base BRANCH | --commit SHA | (default) uncommitted] [--prompt FOCUS] [--timeout SEC]
+          auto: picks the highest-priority available agent from ~/.agents/quota-priority.json and fails over on quotaExhausted.
+          antigravity-2: runs headless agy over SSH on Oracle VM (sutra-oracle -> sutra-oracle-2) with API keys stripped.
           opencode: --model must start with opencode-go/ (default opencode-go/kimi-k3); --effort becomes the model variant;
           --worktree, --assets-dir and --ephemeral are Codex-only; read-only denies edits and all but read-only shell commands.
           antigravity: signed-in Google account, API keys stripped; always --sandbox (commands cannot write the workspace,
