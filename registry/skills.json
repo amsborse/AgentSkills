@@ -50,6 +50,34 @@
       "workflows": []
     },
     {
+      "name": "ananta-living-literature",
+      "path": "skills/ananta-living-literature",
+      "description": "End-to-end creative studio methodology for Manthan Ananta living literature—multi-model concept art before UI, stateful narrative memory, SDF/splat shaders, Tier 0-3 device adaptation, and independent 100-point artistic evaluation.",
+      "aliases": [
+        "manthan ananta",
+        "living literature",
+        "concept art first",
+        "spatial storytelling",
+        "sdf splat articles"
+      ],
+      "keywords": [
+        "ananta",
+        "genesis",
+        "palimpsest",
+        "chronos",
+        "observer",
+        "mnemosyne",
+        "concept art",
+        "sdf",
+        "splats",
+        "narrative engine"
+      ],
+      "composes": [],
+      "requires": [],
+      "risk": "low",
+      "workflows": []
+    },
+    {
       "name": "audit-design",
       "path": "skills/audit-design",
       "description": "Audit a running site or app's visual quality with evidence: screenshots across viewports and both themes, measured checks (contrast, overflow, focus, hover, reduced motion, offscreen rendering, layout shift) and a ranked P0–P3 critique. Read-only. Use for \"audit this website's visual quality\" or \"visual audit\".",
@@ -421,6 +449,59 @@
       "workflows": []
     },
     {
+      "name": "chronos-email-concierge",
+      "path": "skills/chronos-email-concierge",
+      "description": "Sort, cross-check, and converse through real Gmail threads and staged Sutra drafts with mandatory human approval before writing or sending, enriched by Granola and mobile phone call transcripts and a self-evolving feedback loop. Use when asked to triage inbox, review email drafts, or run Chronos email concierge.",
+      "aliases": [
+        "chronos email concierge",
+        "email triage concierge",
+        "sort emails with chronos",
+        "review email drafts"
+      ],
+      "keywords": [
+        "email",
+        "triage",
+        "gmail",
+        "drafts",
+        "approval",
+        "hitl",
+        "granola",
+        "phone",
+        "transcripts",
+        "concierge",
+        "chronos",
+        "evolve"
+      ],
+      "composes": [
+        "research",
+        "verify"
+      ],
+      "requires": [
+        {
+          "capability": "shell",
+          "optional": false
+        },
+        {
+          "capability": "node",
+          "optional": false
+        },
+        {
+          "capability": "web-search",
+          "optional": true
+        },
+        {
+          "capability": "gmail-mcp",
+          "optional": true
+        },
+        {
+          "capability": "granola-mcp",
+          "optional": true
+        }
+      ],
+      "risk": "medium",
+      "workflows": []
+    },
+    {
       "name": "cinematic-creation",
       "path": "skills/cinematic-creation",
       "description": "Turn a creative brief into a cinematic short film: script, storyboard, shot prompts, original music, editing and automated review, on free or local backends with paid generators gated. Use for \"make a cinematic film\", \"storyboard this\", \"score this film\" or \"review this cut\".",
@@ -510,6 +591,17 @@
       ],
       "requires": [],
       "risk": "medium",
+      "workflows": []
+    },
+    {
+      "name": "claymation-ad",
+      "path": "skills/claymation-ad",
+      "description": "Turn a brand and product into a finished stop-motion claymation ad on the Advibly MCP. Lock a cast and narrated story, generate sequential hand-sculpted plasticine storyboard stills, animate them with Gemini Omni Flash by default or Seedance 2.0 as fallback, then compose voiceover, music, and clay foley. Trigger for \"claymation ad\", \"Aardman-style ad\", \"stop-motion ad\", \"Wallace and Gromit style ad\", \"plasticine ad\", \"clay-style ad\", a product ad in a hand-sculpted clay look, or a matching visual reference. Use even when the user does not name the skill but clearly wants a narrated clay stop-motion product story.\n",
+      "aliases": [],
+      "keywords": [],
+      "composes": [],
+      "requires": [],
+      "risk": "",
       "workflows": []
     },
     {
@@ -643,6 +735,31 @@
           "optional": true
         }
       ],
+      "risk": "low",
+      "workflows": []
+    },
+    {
+      "name": "eli5-progressive-dashboard",
+      "path": "skills/eli5-progressive-dashboard",
+      "description": "Build clean, calm ELI5 dashboards modeled on Sculpted Intelligence with a 15-second Briefing, single-row workspace tabs, hairline lists, and click-to-drill-down drawers.",
+      "aliases": [
+        "eli5 dashboard",
+        "progressive dashboard",
+        "drill-down dashboard",
+        "clean briefing dashboard"
+      ],
+      "keywords": [
+        "eli5",
+        "dashboard",
+        "briefing",
+        "drill-down",
+        "drawer",
+        "progressive disclosure",
+        "sculpted intelligence",
+        "light dark"
+      ],
+      "composes": [],
+      "requires": [],
       "risk": "low",
       "workflows": []
     },
@@ -894,6 +1011,34 @@
       "workflows": []
     },
     {
+      "name": "gpu-creative-web-rendering",
+      "path": "skills/gpu-creative-web-rendering",
+      "description": "Select, benchmark, and pair local NVIDIA RTX GPU offline production (FFmpeg NVENC, Blender CUDA/OptiX, local diffusion) with adaptive web rendering (Three.js/WebGL, Canvas2D, SVG, Motion/GSAP) and Boox e-ink/mobile fallbacks.",
+      "aliases": [
+        "rtx creative rendering",
+        "webgl canvas fallback",
+        "nvenc showcase",
+        "eink adaptive rendering"
+      ],
+      "keywords": [
+        "rtx 2070",
+        "nvenc",
+        "blender",
+        "three.js",
+        "webgl",
+        "canvas",
+        "svg",
+        "gsap",
+        "motion",
+        "e-ink",
+        "fallback"
+      ],
+      "composes": [],
+      "requires": [],
+      "risk": "low",
+      "workflows": []
+    },
+    {
       "name": "history-learning",
       "path": "skills/history-learning",
       "description": "Learn durable preferences and corrections from past coding-agent conversations (Claude Code, Codex, Cursor, OpenCode, Antigravity, Kiro, Qwen) as reviewed skill updates. Use to learn from chat history, mine repeated corrections or audit what was learned. Read-only, consent-gated, redacted; never overwrites skills itself.",
@@ -1022,6 +1167,32 @@
       ]
     },
     {
+      "name": "katha-immersive-storytelling",
+      "path": "skills/katha-immersive-storytelling",
+      "description": "Design and write multi-generational immersive interactive stories and essays for Katha x Manthan Originals using Japanese Ma, Indian Rasa theory, screenplay setup/payoff, and cross-media narrative psychology.",
+      "aliases": [
+        "manthan originals",
+        "interactive storytelling",
+        "ma rasa narrative",
+        "katha narrative craft"
+      ],
+      "keywords": [
+        "storytelling",
+        "katha",
+        "manthan",
+        "ma",
+        "rasa",
+        "natya shastra",
+        "time loop",
+        "screenplay",
+        "multi-generational"
+      ],
+      "composes": [],
+      "requires": [],
+      "risk": "low",
+      "workflows": []
+    },
+    {
       "name": "manage-skills",
       "path": "skills/manage-skills",
       "description": "Manage this skill catalog — find which skill fits a request, create or update a skill, vet and adopt a third-party skill, reinstall or repair skill discovery for any agent, and learn new rules from past agent conversations (history-learning). Use for \"which skill should I use\", \"add a skill\", \"update my skills\", \"install skills\", \"learn from my history\" or when a skill seems missing or broken.",
@@ -1059,6 +1230,17 @@
         }
       ],
       "risk": "medium",
+      "workflows": []
+    },
+    {
+      "name": "manthan-editorial-design",
+      "path": "skills/manthan-editorial-design",
+      "description": "Design system and architectural guide for Manthan — The Living Newspaper, uniting Chromatic Parchment palettes, clay diorama illustration framing, editorial typography, Living Magic motion, and email rendering across Arsenal and Vishwakarma.",
+      "aliases": [],
+      "keywords": [],
+      "composes": [],
+      "requires": [],
+      "risk": "",
       "workflows": []
     },
     {

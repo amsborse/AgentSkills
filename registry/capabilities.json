@@ -112,6 +112,18 @@
       ],
       "optionalFor": []
     },
+    "gmail-mcp": {
+      "requiredBy": [],
+      "optionalFor": [
+        "chronos-email-concierge"
+      ]
+    },
+    "granola-mcp": {
+      "requiredBy": [],
+      "optionalFor": [
+        "chronos-email-concierge"
+      ]
+    },
     "image-generation": {
       "requiredBy": [],
       "optionalFor": [
@@ -124,6 +136,7 @@
     },
     "node": {
       "requiredBy": [
+        "chronos-email-concierge",
         "game-asset-reuse",
         "modular-game-environments",
         "night",
@@ -165,6 +178,7 @@
     "shell": {
       "requiredBy": [
         "build-feature",
+        "chronos-email-concierge",
         "fix-bug",
         "history-learning",
         "improve",
@@ -232,6 +246,7 @@
     "web-search": {
       "requiredBy": [],
       "optionalFor": [
+        "chronos-email-concierge",
         "research"
       ]
     }
